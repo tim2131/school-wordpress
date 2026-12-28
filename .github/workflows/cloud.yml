@@ -10,7 +10,7 @@ concurrency: { group: cloud, cancel-in-progress: true }
 jobs:
   test:
     name: ${{ matrix.name }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -35,5 +35,5 @@ jobs:
           node test.js http://localhost:3000
       - name: 失敗時留下畫面與紀錄
         if: failure()
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v6
         with: { name: 'cloud-${{ matrix.site }}', path: "cloud/fail-*.png\ncloud/server.log", if-no-files-found: ignore }
