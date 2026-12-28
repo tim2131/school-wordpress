@@ -1,0 +1,30 @@
+# 手動執行：用 Docker 裝好網站後，檢查後台與相簿拖拉，並把後台截圖放到 admin-shots 分支
+name: 後台檢查與截圖
+on: { workflow_dispatch: {} }
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker compose up --build -d
+      - name: 等網站裝好
+        run: |
+          for i in $(seq 1 120); do
+            curl -sf http://localhost:8081/en/ > /dev/null && curl -sf http://localhost:8082/en/ > /dev/null && exit 0
+            sleep 5
+          done
+          docker compose logs --tail=100; exit 1
+      - run: |
+          sudo apt-get install -y -qq fonts-noto-cjk
+          cd tools && npm i --no-save playwright && npx playwright install --with-deps chromium
+          node admin.js http://localhost:8081 ../shots/highschool
+          node admin.js http://localhost:8082 ../shots/accounting
+      - name: 放到 admin-shots 分支
+        if: always()
+        run: |
+          cd shots; git init -q -b admin-shots; git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "後台截圖"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" admin-shots
