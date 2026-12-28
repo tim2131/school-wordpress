@@ -50,6 +50,7 @@ if [ ! -f wp-content/.demo-ready ]; then
   W language plugin install elementor zh_TW 2>/dev/null || say '（Elementor 沒有中文語言包，先用英文介面）'
   W site list --field=url | grep -q '/en/' || W site create --slug=en --title="$SITE_TITLE" --email=editor@demo.example
   THEME=hechuan; [ "$SITE" = b ] && THEME=chengyuan
+  [ -d wp-content/themes/oceanwp ] || W theme install oceanwp --version="${OCEANWP_VERSION:-4.2.9}" || W theme install oceanwp
   W theme enable hechuan --network; [ "$THEME" = hechuan ] || W theme enable "$THEME" --network
   W plugin activate elementor hechuan-kit --network
   for U in "http://$HOST/" "http://$HOST/en/"; do

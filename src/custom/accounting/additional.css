@@ -1,0 +1,19 @@
+/* 文章裡的表格：深藍表頭、隔行底色 */
+.prose table thead th {
+	background: var(--c-deep);
+}
+.prose tbody tr:nth-child(even) td {
+	background: #F6F8FB;
+}
+
+/* 很窄的手機：表格字小一點，不用左右捲就看得完 */
+@media (max-width: 359px) {
+	.prose table {
+		font-size: 14px;
+	}
+	.prose th,
+	.prose td {
+		padding: 7px 6px;
+		min-width: 0;
+	}
+}

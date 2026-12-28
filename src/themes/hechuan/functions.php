@@ -2,6 +2,23 @@
 /** 佈景主題設定：版面、選單、配色、語言切換。內容元件都在 hechuan-kit 外掛。 */
 defined( 'ABSPATH' ) || exit;
 
+/** 兩個學校主題都是 OceanWP 的子主題；共用的版型放在 hechuan，會計系只放不一樣的檔案 */
+define( 'HECHUAN_DIR', __DIR__ );
+define( 'HECHUAN_URI', get_theme_root_uri() . '/' . basename( __DIR__ ) );
+require __DIR__ . '/inc/oceanwp.php';
+
+/** 自己的主題有這個檔就用自己的，沒有就用共用的 */
+function hechuan_file( string $rel ): string {
+	$own = get_stylesheet_directory() . '/' . $rel;
+	return is_file( $own ) ? $own : HECHUAN_DIR . '/' . $rel;
+}
+function hechuan_uri( string $rel ): string {
+	return ( is_file( get_stylesheet_directory() . '/' . $rel ) ? get_stylesheet_directory_uri() : HECHUAN_URI ) . '/' . $rel;
+}
+function hechuan_part( string $name, array $args = [] ): void {
+	load_template( hechuan_file( "parts/$name.php" ), false, $args );
+}
+
 /** 可以在「外觀 → 自訂 → 學校網站設定」換掉的顏色，其他顏色都從這裡推算 */
 const HECHUAN_COLORS = [
 	'navy'   => [ '主色', '#082C57' ],
@@ -21,15 +38,13 @@ add_action( 'after_setup_theme', function () {
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
-	$dir = get_template_directory();
-	$uri = get_template_directory_uri();
 	// 放在 Elementor 後面載入，圖片比例才不會被它的 .elementor img 蓋掉
 	$after = wp_style_is( 'elementor-frontend', 'registered' ) ? [ 'elementor-frontend' ] : [];
-	wp_enqueue_style( 'hechuan-base', "$uri/assets/base.css", $after, (string) filemtime( "$dir/assets/base.css" ) );
-	// 子佈景主題有自己的 skin.css 就用它的，元件結構共用 base.css
-	wp_enqueue_style( 'hechuan', get_theme_file_uri( 'assets/skin.css' ), [ 'hechuan-base' ], (string) filemtime( get_theme_file_path( 'assets/skin.css' ) ) );
+	wp_enqueue_style( 'hechuan-base', HECHUAN_URI . '/assets/base.css', $after, (string) filemtime( HECHUAN_DIR . '/assets/base.css' ) );
+	// 外觀各自一份 skin.css，元件結構共用 base.css
+	wp_enqueue_style( 'hechuan', hechuan_uri( 'assets/skin.css' ), [ 'hechuan-base' ], (string) filemtime( hechuan_file( 'assets/skin.css' ) ) );
 	wp_add_inline_style( 'hechuan', hechuan_color_css() );
-	wp_enqueue_script( 'hechuan', "$uri/assets/main.js", [], (string) filemtime( "$dir/assets/main.js" ), [ 'strategy' => 'defer', 'in_footer' => true ] );
+	wp_enqueue_script( 'hechuan', HECHUAN_URI . '/assets/main.js', [], (string) filemtime( HECHUAN_DIR . '/assets/main.js' ), [ 'strategy' => 'defer', 'in_footer' => true ] );
 }, 20 );
 
 function hechuan_colors(): array {
@@ -256,7 +271,7 @@ function hechuan_crumbs(): void {
 /** 頁首橫幅的背景圖：頁面有精選圖片就用，沒有就用校園插圖 */
 function hechuan_banner(): string {
 	$img = is_page() && has_post_thumbnail() ? get_the_post_thumbnail_url( null, 'full' ) : '';
-	return $img ?: get_theme_file_uri( 'assets/campus.webp' );
+	return $img ?: hechuan_uri( 'assets/campus.webp' );
 }
 
 // 背景圖是版面的一部分，不要等捲動才出現

@@ -2,7 +2,7 @@
 /** 分類、彙整、搜尋共用的列表頁 */
 get_header();
 $title = is_search() ? sprintf( hechuan_t( 'result' ), get_search_query( false ) ) : ( is_home() ? get_bloginfo( 'name' ) : wp_strip_all_tags( get_the_archive_title() ) );
-get_template_part( 'parts/banner', null, [ 'title' => $title ] );
+hechuan_part( 'banner', [ 'title' => $title ] );
 global $wp_query;
 ?>
 <div class="wrap list-page">

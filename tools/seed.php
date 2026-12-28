@@ -224,6 +224,22 @@ foreach ( $d['pages'] as $p ) {
 	update_post_meta( $id, '_elementor_data', wp_slash( wp_json_encode( $out ) ) );
 }
 
+// ── 外觀 → 自訂 → 附加 CSS、自訂程式碼（檔案在 src/custom）
+$cdir = dirname( __DIR__ ) . '/src/custom';
+$site = 'chengyuan' === get_stylesheet() ? 'accounting' : 'highschool';
+wp_update_custom_css_post( file_get_contents( "$cdir/$site/additional.css" ) );
+foreach ( get_posts( [ 'post_type' => 'hk_code', 'numberposts' => -1, 'post_status' => 'any', 'fields' => 'ids' ] ) as $id ) {
+	wp_delete_post( $id, true );
+}
+foreach ( array_merge( glob( "$cdir/shared/*.html" ), glob( "$cdir/$site/*.html" ) ) as $f ) {
+	[ $top, $code ] = explode( "\n", file_get_contents( $f ), 2 );
+	preg_match( '/名稱：(.+?)｜位置：(\w+)｜套用：(\w+)｜順序：(\d+)/u', $top, $m );
+	$id = wp_insert_post( [ 'post_type' => 'hk_code', 'post_status' => 'publish', 'post_title' => $m[1], 'menu_order' => (int) $m[4] ] );
+	foreach ( [ 'hk_where' => $m[2], 'hk_scope' => $m[3], 'hk_code' => wp_slash( trim( $code ) ) ] as $k => $v ) {
+		update_post_meta( $id, $k, $v );
+	}
+}
+
 // ── 選單
 $menu = function ( string $name, string $loc, array $items ) use ( $path ) {
 	$m   = wp_create_nav_menu( $name );

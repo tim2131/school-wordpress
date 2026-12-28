@@ -46,6 +46,7 @@ services:
       - ./src/themes/hechuan:/var/www/html/wp-content/themes/hechuan
       - ./src/plugins/hechuan-kit:/var/www/html/wp-content/plugins/hechuan-kit
       - ./tools:/repo/tools:ro
+      - ./src/custom:/repo/src/custom:ro
       - ./media:/repo/media:ro
 
   accounting:
@@ -58,6 +59,7 @@ services:
       - ./src/themes/chengyuan:/var/www/html/wp-content/themes/chengyuan
       - ./src/plugins/hechuan-kit:/var/www/html/wp-content/plugins/hechuan-kit
       - ./tools:/repo/tools:ro
+      - ./src/custom:/repo/src/custom:ro
       - ./media:/repo/media:ro
 
 volumes:

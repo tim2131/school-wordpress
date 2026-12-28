@@ -3,7 +3,7 @@ get_header();
 while ( have_posts() ) :
 	the_post();
 	if ( ! is_front_page() ) {
-		get_template_part( 'parts/banner' );
+		hechuan_part( 'banner' );
 	} else {
 		echo '<h1 class="sr">' . esc_html( get_bloginfo( 'name' ) ) . '</h1>';
 	}

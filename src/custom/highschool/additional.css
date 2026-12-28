@@ -1,0 +1,10 @@
+/* 文章卡片的日期：橘色外框的膠囊標籤 */
+.cd time {
+	display: inline-block;
+	border: 2px solid var(--c-accent-big);
+	border-radius: 99px;
+	color: var(--c-accent-ink);
+	font-size: 15px;
+	line-height: 1.5;
+	padding: 3px 15px;
+}

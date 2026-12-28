@@ -1,0 +1,9 @@
+<!-- 名稱：文章列表：記住是從哪一頁點進去的（發送端）｜位置：body_end｜套用：all｜順序：1 -->
+<script>
+/* 在列表點文章時，把現在的頁籤、頁數和捲動位置記下來，給文章頁用 */
+document.addEventListener('click', (e) => {
+	const a = e.target.closest('[data-hk] [data-list] a[href]');
+	if (!a || a.classList.contains('badge')) return;
+	try { sessionStorage.setItem('hk-list', JSON.stringify({ url: location.href, y: Math.round(scrollY) })); } catch {}
+}, true);
+</script>

@@ -7,7 +7,7 @@ while ( have_posts() ) :
 	$due   = (string) get_post_meta( $id, 'hk_deadline', true );
 	$files = array_filter( array_map( 'trim', explode( "\n", (string) get_post_meta( $id, 'hk_files', true ) ) ) );
 	$album = $cat && 'album' === $cat->slug;
-	get_template_part( 'parts/title' );
+	hechuan_part( 'title' );
 	?>
 	<article class="wrap art<?php echo $album ? ' art-album' : ''; ?>">
 		<div class="art-meta">

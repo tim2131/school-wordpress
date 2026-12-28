@@ -5,7 +5,7 @@
 | | 禾川高級中學 | 澄遠大學會計學系 |
 |---|---|---|
 | 展示版 | [中文](https://tim2131.github.io/school-wordpress/highschool/)・[English](https://tim2131.github.io/school-wordpress/highschool/en/) | [中文](https://tim2131.github.io/school-wordpress/accounting/)・[English](https://tim2131.github.io/school-wordpress/accounting/en/) |
-| 主題 | `hechuan` | `chengyuan`（`hechuan` 的子主題） |
+| 主題 | `hechuan`（OceanWP 子主題） | `chengyuan`（OceanWP 子主題，版型和 `hechuan` 共用） |
 | 內容 | 36 頁、38 則消息、8 本相簿（中英各一份） | 26 頁、25 則消息、14 本相簿（中英各一份） |
 
 學校、人物、照片與內容皆為虛構，插圖是自己畫的。展示版是匯出的靜態網站。要進後台編輯，可以用雲端試用版，或用下面的 Docker 在自己的電腦啟動。
@@ -59,18 +59,22 @@ Elementor Pro 才有的頁籤、輪播、文章列表、表單，改用自製外
 | 輪播 | 箭頭、圓點、暫停、手機滑動、鍵盤；文字是真的文字，不是圖片 |
 | 行事曆 | 後台新增活動就會出現，可以下載 .ics |
 | 表單 | 送出後存在後台「收件匣」，不寄到外部服務 |
+| 自訂程式碼 | 對應 Elementor Pro 的 Custom Code：選「放在哪裡」「套用到哪些頁面」，不用改主題檔案 |
 | 其他 | 卡片、快速連結、師資、手風琴、時間軸、影片與字幕、圖文、影音專區、網站導覽 |
 
 另外有「發布前檢查」：文章列表會標出沒有封面、還沒有英文版、連結打不開，或看起來像測試的文章。
 
-顏色在「外觀 → 自訂」可以改，整個網站一起換。
+顏色在「外觀 → 自訂 → 學校網站設定」可以改，整個網站一起換；個別的外觀微調寫在「附加 CSS」。
+
+父主題 OceanWP 只當底：它的樣式、程式和選項頁這裡用不到，由 `src/themes/hechuan/inc/oceanwp.php` 全部關掉，頁面比較輕，後台也沒有按了沒反應的設定。
 
 ## 資料夾
 
 ```
 src/themes/hechuan      高中主題（兩套共用的版型結構在 base.css，外觀在 skin.css）
-src/themes/chengyuan    會計系子主題，只放不一樣的地方
-src/plugins/hechuan-kit 16 個 Elementor 元件、相簿、行事曆、表單、後台檢查
+src/themes/chengyuan    會計系主題，只放不一樣的地方
+src/plugins/hechuan-kit 16 個 Elementor 元件、相簿、行事曆、表單、自訂程式碼、後台檢查
+src/custom/             附加 CSS 與自訂程式碼的內容，安裝時匯入後台
 tools/                  示範內容（*-zh.js、*-en.js）、匯入、匯出、檢查程式
 media/                  插圖、影片、字幕、PDF
 docker/                 安裝腳本
@@ -92,4 +96,4 @@ node act.js http://localhost:8081      # 桌機、平板、手機 × 中英文�
 
 ## 授權
 
-主題與外掛以 GPL-2.0-or-later 授權（與 WordPress 相同）。字型 Noto Sans TC、Roboto、Roboto Slab、Stardos Stencil 為 SIL OFL 1.1／Apache 2.0，授權文件在 `src/themes/hechuan/assets/fonts/`。
+主題與外掛以 GPL-2.0-or-later 授權（與 WordPress、OceanWP 相同）；OceanWP、Elementor 在安裝時從 WordPress.org 下載，不放在這個專案裡。字型 Noto Sans TC、Roboto、Roboto Slab、Stardos Stencil 為 SIL OFL 1.1／Apache 2.0，授權文件在 `src/themes/hechuan/assets/fonts/`。

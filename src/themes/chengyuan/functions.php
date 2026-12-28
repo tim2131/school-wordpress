@@ -1,6 +1,7 @@
 <?php
-/** 系所版外觀：只改顏色、頁首、頁尾和標題樣式，其他都用母佈景主題 */
+/** 系所版外觀：只改顏色、頁首、頁尾和標題樣式，其他版型和 hechuan 共用 */
 defined( 'ABSPATH' ) || exit;
+require_once dirname( __DIR__ ) . '/hechuan/functions.php';
 
 add_filter( 'hechuan_colors', fn() => [
 	'navy' => [ '主色', '#0B5481' ],

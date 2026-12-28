@@ -17,6 +17,8 @@ for(const [w,h] of [[1440,900],[820,1180],[390,844]])for(const L of ['','/en']){
  await p.goto(u2,{waitUntil:'networkidle'});ok(T+'直接開帶頁籤網址',await p.evaluate(()=>document.querySelector('.hk-news .tabs-in a:nth-child(2)').classList.contains('on'))&&(await p.textContent(nws+' .part h2, '+nws+' .part li h3'))===h2);
  // 換頁
  const nx=await p.$(nws+' .pager .nx')||await (async()=>{await p.goto(H+L+'/news/',{waitUntil:'networkidle'});return p.$(nws+' .pager .nx')})();if(nx){const a=await p.textContent(nws+' .part li h3');await nx.click();await p.waitForFunction(()=>/pg[=-]2/.test(location.href)&&!document.querySelector('.part.busy'));await p.waitForTimeout(100);ok(T+'換到第 2 頁',(await p.textContent(nws+' .part li h3'))!==a)}else console.log('－',T+'這一站公告只有一頁');
+ // 從列表第 2 頁點文章，「回到列表」要回到第 2 頁
+ {await p.goto(H+L+'/news/',{waitUntil:'networkidle'});const n2=await p.$(nws+' .pager .nx');if(n2){await n2.click();await p.waitForFunction(()=>!document.querySelector('.part.busy')&&/pg[=-]2/.test(location.href));const u3=p.url();await p.click(nws+' [data-list] a.cover');await p.waitForLoadState('networkidle');await p.click('.art .center a.btn.line');await p.waitForLoadState('networkidle');await p.waitForTimeout(500);ok(T+'回到列表的同一頁',p.url()===u3,p.url()+' ≠ '+u3)}}
  // 分類標籤 → 分類頁
  // 載入更多
  await p.goto(H+L+LIFE,{waitUntil:'networkidle'});const n0=await p.$$eval('.hk-news [data-list]>li',x=>x.length);const m=await p.$('[data-more]');if(m){await m.scrollIntoViewIfNeeded();await m.click();await p.waitForFunction(n=>document.querySelectorAll('.hk-news [data-list]>li').length>n,n0);ok(T+'載入更多',true);const cl=await p.evaluate(()=>{const l=document.querySelectorAll('.hk-news [data-list]>li>*');return l[0].className===l[l.length-1].className});ok(T+'載入後樣式一致',cl)}

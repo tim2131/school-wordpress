@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")"; HERE=$PWD; REPO=$(cd .. && pwd)
 SITE=${SITE:?請設定 SITE=a 或 b}
 HK_HOST=${HK_HOST:-${VERCEL_PROJECT_PRODUCTION_URL:-localhost:3000}}; HK_SCHEME=${HK_SCHEME:-https}
-WP_VERSION=${WP_VERSION:-latest}; ELEMENTOR_VERSION=${ELEMENTOR_VERSION:-4.0.0}; SQLITE_VERSION=${SQLITE_VERSION:-3.0.1}
+WP_VERSION=${WP_VERSION:-latest}; ELEMENTOR_VERSION=${ELEMENTOR_VERSION:-4.0.0}; SQLITE_VERSION=${SQLITE_VERSION:-3.0.1}; OCEANWP_VERSION=${OCEANWP_VERSION:-4.2.9}
 [ "$SITE" = b ] && { THEME=chengyuan; TITLE=澄遠大學會計學系; } || { THEME=hechuan; TITLE=禾川高級中學; }
 TMP=${HK_CACHE:-$HERE/.cache}; mkdir -p "$TMP"
 say() { echo "── [$SITE] $*"; }
@@ -20,16 +20,18 @@ say '放入 WordPress、Elementor、主題和外掛'
 rm -rf wp data dist; mkdir -p data
 if [ -n "${HK_CORE:-}" ]; then # 本機測試：直接用已經解開的 WordPress
   mkdir wp; tar -C "$HK_CORE" --exclude=./wp-content --exclude=./wp-config.php -cf - . | tar -C wp -xf -; mkdir -p wp/wp-content/{plugins,themes,mu-plugins,languages}
-  cp -r "$HK_CORE/wp-content/plugins/elementor" wp/wp-content/plugins/; cp -r "$HK_CORE/wp-content/languages/." wp/wp-content/languages/; cp -r "$HK_SQLITE" wp/wp-content/plugins/sqlite-database-integration
+  cp -r "$HK_CORE/wp-content/plugins/elementor" wp/wp-content/plugins/; cp -r "$HK_CORE/wp-content/languages/." wp/wp-content/languages/; cp -r "$HK_SQLITE" wp/wp-content/plugins/sqlite-database-integration; cp -r "$HK_CORE/wp-content/themes/oceanwp" wp/wp-content/themes/
   cp "$HK_WPCLI" "$TMP/wp-cli" 2>/dev/null || true
 else
   get "https://wordpress.org/$([ "$WP_VERSION" = latest ] && echo latest || echo wordpress-$WP_VERSION).tar.gz" core.tar.gz
   get "https://downloads.wordpress.org/plugin/elementor.$ELEMENTOR_VERSION.zip" elementor.zip
   get "https://downloads.wordpress.org/plugin/sqlite-database-integration.$SQLITE_VERSION.zip" sqlite.zip
+  get "https://downloads.wordpress.org/theme/oceanwp.$OCEANWP_VERSION.zip" oceanwp.zip || get https://downloads.wordpress.org/theme/oceanwp.zip oceanwp.zip
   get "https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar" wp-cli.phar
   tar xzf "$TMP/core.tar.gz" && mv wordpress wp
   mkdir -p wp/wp-content/mu-plugins; rm -rf wp/wp-content/plugins/* wp/wp-content/themes/*
   for z in elementor sqlite; do (cd wp/wp-content/plugins && node "$HERE/unzip.js" "$TMP/$z.zip" .); done
+  (cd wp/wp-content/themes && node "$HERE/unzip.js" "$TMP/oceanwp.zip" .)
 fi
 WPCLI=${HK_WPCLI:-$TMP/wp-cli.phar}
 W() { $HK_PHP -d memory_limit=512M -d error_reporting=E_ERROR "$WPCLI" --allow-root --path="$HERE/wp" "$@"; }
@@ -78,7 +80,7 @@ node -e '
 const fs=require("fs"),p=require("path");let n=0,s=0;
 const go=(d)=>{const L=fs.readdirSync(d,{withFileTypes:true}),N=new Set(L.map(x=>x.name));for(const x of L){const f=p.join(d,x.name);if(x.isDirectory())go(f);else if(/\.(js|css)$/.test(x.name)&&!/\.min\./.test(x.name)&&N.has(x.name.replace(/\.(js|css)$/,".min.$1"))){s+=fs.statSync(f).size;n++;fs.unlinkSync(f)}}};
 go("wp/wp-includes/js/dist");go("wp/wp-content/plugins/elementor/assets");console.log(`   少 ${n} 個檔案、${(s/1048576).toFixed(0)} MB`)'
-rm -rf wp/wp-content/plugins/{akismet,hello.php} wp/readme.html wp/license.txt
+rm -rf wp/wp-content/themes/oceanwp/{sass,assets,woocommerce,tribe-events,node_modules,languages} wp/wp-content/plugins/{akismet,hello.php} wp/readme.html wp/license.txt
 
 say '樣式、程式、圖片交給 CDN；PHP 用不到的就不放進函式'
 node -e '

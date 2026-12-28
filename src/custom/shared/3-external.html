@@ -1,0 +1,11 @@
+<!-- 名稱：外部連結另開分頁，並讓螢幕閱讀器知道｜位置：body_end｜套用：all｜順序：3 -->
+<script>
+/* 只處理連到別的網站的連結，不會影響選單和站內文章 */
+document.querySelectorAll('main a[href^="http"], footer a[href^="http"]').forEach((a) => {
+	if (a.host === location.host || a.target) return;
+	a.target = '_blank';
+	a.rel = 'noopener';
+	const t = document.documentElement.lang.startsWith('en') ? ' (opens in a new tab)' : '（另開分頁）';
+	a.setAttribute('aria-label', (a.getAttribute('aria-label') || a.textContent.trim()) + t);
+});
+</script>

@@ -1,0 +1,12 @@
+<!-- 名稱：文章內頁：「回到列表」回到剛才那一頁（接收端）｜位置：body_end｜套用：single｜順序：2 -->
+<script>
+/* 從列表第 2 頁或某個頁籤點進文章，按「回到列表」要回到同一個地方，不是第 1 頁 */
+(() => {
+	const btn = document.querySelector('.art .center a.btn.line');
+	let from = null;
+	try { from = JSON.parse(sessionStorage.getItem('hk-list')); } catch {}
+	if (!btn || !from) return;
+	const u = new URL(from.url);
+	if (u.origin === location.origin && u.pathname.startsWith('/en/') === location.pathname.startsWith('/en/')) btn.href = from.url;
+})();
+</script>
