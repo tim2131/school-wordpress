@@ -40,12 +40,26 @@ add_action( 'after_setup_theme', function () {
 add_action( 'wp_enqueue_scripts', function () {
 	// 放在 Elementor 後面載入，圖片比例才不會被它的 .elementor img 蓋掉
 	$after = wp_style_is( 'elementor-frontend', 'registered' ) ? [ 'elementor-frontend' ] : [];
+	// 字型：fonts-more 排在最前面（同一個字以後面的檔案為準），而且不擋畫面
+	foreach ( [ 'more' => 'assets/fonts-more.css', 'latin' => 'assets/fonts.css', 'site' => 'assets/fonts-site.css' ] as $k => $f ) {
+		wp_enqueue_style( "hechuan-fonts-$k", hechuan_uri( $f ), [], (string) filemtime( hechuan_file( $f ) ) );
+	}
 	wp_enqueue_style( 'hechuan-base', HECHUAN_URI . '/assets/base.css', $after, (string) filemtime( HECHUAN_DIR . '/assets/base.css' ) );
 	// 外觀各自一份 skin.css，元件結構共用 base.css
 	wp_enqueue_style( 'hechuan', hechuan_uri( 'assets/skin.css' ), [ 'hechuan-base' ], (string) filemtime( hechuan_file( 'assets/skin.css' ) ) );
 	wp_add_inline_style( 'hechuan', hechuan_color_css() );
 	wp_enqueue_script( 'hechuan', HECHUAN_URI . '/assets/main.js', [], (string) filemtime( HECHUAN_DIR . '/assets/main.js' ), [ 'strategy' => 'defer', 'in_footer' => true ] );
 }, 20 );
+
+add_filter( 'style_loader_tag', fn( $tag, $handle ) => 'hechuan-fonts-more' === $handle ? str_replace( "media='all'", "media='print' onload=\"this.media='all'\"", $tag ) : $tag, 10, 2 );
+
+// 最先用到的字型提早下載，文字不會先用別的字型閃一下
+add_action( 'wp_head', function () {
+	$en = str_starts_with( get_locale(), 'en' );
+	foreach ( $en ? [ HECHUAN_URI . '/assets/fonts/roboto-latin-wght-normal.woff2' ] : [ hechuan_uri( 'assets/fonts/tc-1.woff2' ), HECHUAN_URI . '/assets/fonts/roboto-latin-wght-normal.woff2' ] as $u ) {
+		echo '<link rel="preload" href="' . esc_url( $u ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+	}
+}, 2 );
 
 function hechuan_colors(): array {
 	return apply_filters( 'hechuan_colors', HECHUAN_COLORS );

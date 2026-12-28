@@ -4,11 +4,12 @@
 
 | | 禾川高級中學 | 澄遠大學會計學系 |
 |---|---|---|
-| 展示版 | [中文](https://tim2131.github.io/school-wordpress/highschool/)・[English](https://tim2131.github.io/school-wordpress/highschool/en/) | [中文](https://tim2131.github.io/school-wordpress/accounting/)・[English](https://tim2131.github.io/school-wordpress/accounting/en/) |
+| 線上網站 | [中文](https://hechuan-highschool.vercel.app)・[English](https://hechuan-highschool.vercel.app/en/) | [中文](https://chengyuan-accounting.vercel.app)・[English](https://chengyuan-accounting.vercel.app/en/) |
+| 試用後台 | [一鍵進入](https://hechuan-highschool.vercel.app/demo)，不用帳號 | [一鍵進入](https://chengyuan-accounting.vercel.app/demo)，不用帳號 |
 | 主題 | `hechuan`（OceanWP 子主題） | `chengyuan`（OceanWP 子主題，版型和 `hechuan` 共用） |
 | 內容 | 36 頁、38 則消息、8 本相簿（中英各一份） | 26 頁、25 則消息、14 本相簿（中英各一份） |
 
-學校、人物、照片與內容皆為虛構，插圖是自己畫的。展示版是匯出的靜態網站。要進後台編輯，可以用雲端試用版，或用下面的 Docker 在自己的電腦啟動。
+學校、人物、照片與內容皆為虛構，插圖都是為這個專案重新畫的。試用後台時，每位訪客改的是自己那一份，兩小時後清除；想長期編輯，用下面的 Docker 在自己的電腦啟動。
 
 > 設計延伸自我做過的學校網站經驗，程式從頭重寫。開發過程使用 AI（Claude）協作：我決定需求、設計方向與驗收，AI 協助寫程式與測試。
 
@@ -18,7 +19,9 @@
 docker compose up --build
 ```
 
-第一次約 3–5 分鐘，會自動安裝 WordPress、中文語言包、Elementor，並匯入示範內容。
+第一次約 5–10 分鐘，會自動安裝 WordPress、中文語言包、OceanWP、Elementor，並匯入示範內容。
+
+Windows 可以直接按兩下 `啟動網站.bat`：會先打開 Docker Desktop，網站好了自動開瀏覽器；不用時按兩下 `停止網站.bat`。
 
 | | 網站 | 後台 |
 |---|---|---|
@@ -26,7 +29,7 @@ docker compose up --build
 | 會計系 | http://localhost:8082　／　http://localhost:8082/en/ | http://localhost:8082/wp-admin/ |
 
 後台帳號 `editor`，密碼 `demo-local-only`（只有這台電腦連得到）。
-`docker compose down` 停止，內容會留著；`docker compose down -v` 全部清掉重來。
+`docker compose stop` 停止，內容會留著；`docker compose down -v` 全部清掉重來。
 
 主題和外掛直接掛載 `src/`，改完重新整理就看得到。
 
@@ -46,6 +49,11 @@ docker compose up --build
 - PHP 由 [ServerlessWP](https://github.com/mitchmac/serverlesswp-node) 提供。
 - 本機測試：`cd cloud && npm ci && SITE=a HK_HOST=localhost:3000 HK_SCHEME=http npm run build && npm start`，另開視窗 `node test.js`。
 - 部署：在 Vercel 匯入這個專案兩次，Root Directory 選 `cloud`，環境變數 `SITE` 分別填 `a`、`b`，再連一個 Blob 儲存空間。
+
+## 開啟速度
+
+- 中文字型只打包網站用到的字（`python3 tools/fonts.py`）：首頁字型從 18 個檔、1,082 KB 降到 5 個檔、374 KB。編輯打了沒有的字，會自動補下載，不會缺字。
+- 一般瀏覽是靜態頁，不啟動 PHP；圖片用 WebP，畫面外的圖捲到才下載。
 
 ## 只用 Elementor 免費版
 
