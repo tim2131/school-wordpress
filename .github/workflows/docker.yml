@@ -20,7 +20,7 @@ jobs:
   up:
     name: docker compose up --build
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - name: 建置並啟動
@@ -51,6 +51,16 @@ jobs:
           for p in 8081 8082; do
             curl -s -o /dev/null -c jar$p -b "wordpress_test_cookie=WP%20Cookie%20check" --data-urlencode log=editor --data-urlencode pwd=demo-local-only -d testcookie=1 http://localhost:$p/wp-login.php
             curl -sf -b jar$p http://localhost:$p/wp-admin/network/sites.php | grep -q '/en/' && echo "✓ $p 後台可以登入，看得到兩個站"
+          done
+      - name: 逐頁檢查與功能測試（跑版、重疊、英文站殘留中文、壞連結、互動）
+        run: |
+          sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+          cd tools && npm i --no-save --silent playwright && npx playwright install --with-deps chromium > /dev/null
+          for p in 8081 8082; do
+            node check.js http://localhost:$p 390,834,1440 | tee /tmp/check.txt
+            grep -q '壞連結 \[\]' /tmp/check.txt && grep -q '問題種類 0' /tmp/check.txt
+            node act.js http://localhost:$p | tee /tmp/act.txt
+            grep -q '全部通過' /tmp/act.txt
           done
       - name: 匯出靜態展示版
         run: |
