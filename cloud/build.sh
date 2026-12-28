@@ -13,6 +13,7 @@ say() { echo "── [$SITE] $*"; }
 # PHP：本機有就用本機的，沒有就用套件附的那一份（和正式環境同一個）
 P=$HERE/node_modules/serverlesswp/php-files
 if [ -z "${HK_PHP:-}" ]; then chmod +x "$P/php"; HK_PHP="$P/php -c $P/php.ini -d extension_dir=$P/exts"; export LD_LIBRARY_PATH="$P/lib:${LD_LIBRARY_PATH:-}"; fi
+$HK_PHP -v >/dev/null 2>&1 || { say '補上 PHP 需要的系統函式庫'; (dnf install -y -q libxml2 bzip2-libs libcurl || sudo apt-get install -y -qq libxml2 libcurl4) >/dev/null 2>&1 || true; $HK_PHP -v | head -1; }
 get() { [ -s "$TMP/$2" ] || { say "下載 $2"; curl -fsSL --retry 3 -o "$TMP/$2.part" "$1" && mv "$TMP/$2.part" "$TMP/$2"; }; }
 
 say '放入 WordPress、Elementor、主題和外掛'

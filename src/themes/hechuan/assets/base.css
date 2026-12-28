@@ -2,6 +2,8 @@
 /* 共用結構：重設、頁籤、文章內文、相簿、行事曆、表單、視窗。外觀（顏色、圓角、排列）放在各佈景主題的 skin.css */
 :root{--f:"Roboto Variable","Noto Sans TC Variable","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;--fd:"Roboto Slab","Noto Sans TC Variable",serif;--ink:#2B333D;--sub:#54595F;--ln:#DDDDDD;--w:1400px;--g:clamp(16px,4vw,60px);--sh:0 0 10px rgba(0,0,0,.15);--ink2:#C94600}
 :lang(en){overflow-wrap:break-word;--f:"Roboto EN","Noto Sans TC Variable",Arial,sans-serif}
+/* 元件寬度要明確：不然手機上瀏覽器會先用很窄的寬度算高度，元件下面多出一大塊空白 */
+.e-con>.elementor-widget{width:100%}
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:100px;-webkit-text-size-adjust:100%}
 body{margin:0;font-family:var(--f);font-size:17px;line-height:1.75;color:var(--ink);background:#fff;overflow-wrap:anywhere;text-wrap:pretty;text-spacing-trim:space-all;-webkit-font-smoothing:antialiased}
