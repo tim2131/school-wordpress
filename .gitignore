@@ -1,0 +1,8 @@
+/db/
+/site/
+/site-b/
+/dist/
+.localpw
+node_modules/
+.DS_Store
+*.log

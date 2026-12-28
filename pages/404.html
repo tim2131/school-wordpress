@@ -1,0 +1,6 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>找不到頁面</title></head><body><script>
+// GitHub Pages 整個網站只有一個 404：依網址放上對應網站、對應語言的「找不到頁面」
+(async()=>{const m=/^(\/[^/]+\/)(highschool|accounting)(\/en)?(\/|$)/.exec(location.pathname),b=m?m[1]+m[2]+(m[3]||''):'';
+if(!b){document.body.innerHTML='<p style="font:18px/1.8 sans-serif;padding:40px">找不到這個頁面。<a href="'+(location.pathname.split('/').slice(0,2).join('/')+'/')+'">回到首頁</a></p>';return}
+const h=await(await fetch(b+'/404/')).text();document.open();document.write(h);document.close()})()
+</script></body></html>

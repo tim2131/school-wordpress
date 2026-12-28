@@ -1,0 +1,12 @@
+// 把插圖輸出成 webp；SET=a（高中）或 b（會計系）
+const A=require('./art.js'),fs=require('fs'),path=require('path');const {chromium}=require('playwright');const {execFileSync}=require('child_process');
+const OUT=path.join(__dirname,'../media/'+process.argv[2]);const L=process.argv.slice(3).flatMap(f=>{const c=require('./'+f);return [c]});
+(async()=>{fs.mkdirSync(OUT,{recursive:true});const T=path.join(__dirname,'../src/themes/hechuan/assets');const b=await chromium.launch();const jobs=[];
+const add=(n,svg,w,h,q=82)=>{if(!fs.existsSync(n))jobs.push([n,svg,w,h,q])};
+for(const c of L){for(const x of [...c.posts,...(c.extra||[])])if(x.img)add(`${OUT}/${x.img[0]}-${x.img[1]}.webp`,A.scene(x.img[0],x.img[1]),1200,780);
+ for(const a of c.albums)for(let i=0;i<a.n;i++)add(`${OUT}/al-${a.k}-${i+1}.webp`,A.scene(a.k,(i>>1)+21,i%3===0?0:i),1200,780);}
+if(process.argv[2]==='a'){for(let k=0;k<4;k++)add(`${OUT}/poster-k${k}.webp`,A.poster(k),1920,864,84);for(const [n,x] of [['cls',120],['court',150],['schol',112],['uniform',112]])add(`${OUT}/tall-${n}.webp`,A.tall(n,50,x),704,1040,84);for(let k=0;k<20;k++)add(`${OUT}/face-${k}.webp`,A.face(k),480,600);
+ for(const n of ['bldg','cls','court','lib','uniform','design','hall','schol','guide','gate','lab','robot','pc','music'])if(A.S[n])add(`${OUT}/pg-${n}.webp`,A.scene(n,50),1200,780);
+ add(`${OUT}/emblem.webp`,`<svg viewBox="0 0 400 260" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="260" fill="#FFF0E6"/><path d="M0 260L400 150V260z" fill="#FFAA7A" opacity=".55"/><circle cx="200" cy="128" r="96" fill="#fff"/><g transform="translate(134 62) scale(2.75)" fill="none" stroke-width="5" stroke-linecap="round"><path d="M33 8.500Q25 12 15 12.500M24 12V41M9 22H39" stroke="#082C57"/><path d="M24 22 11 36M24 22 37 36" stroke="#FF6A15"/></g></svg>`,1200,780);add(`${OUT}/campus.webp`,A.campus(),1920,912,84);add(`${OUT}/seats.webp`,A.seats(),1920,504,80);add(`${T}/campus.webp`,A.campus(),1920,912,82);add(`${T}/lost.webp`,A.lost(),1120,800,84)}
+console.log(jobs.length);const p=await b.newPage();for(const [n,svg,w,h,q] of jobs){await p.setViewportSize({width:w,height:h});await p.setContent(`<body style="margin:0">${svg.replace('<svg',`<svg width="${w}" height="${h}" style="display:block"`)}</body>`);const png='/tmp/claude-0/r.png';await p.screenshot({path:png});execFileSync('python3',['-c',`from PIL import Image;Image.open('${png}').convert('RGB').save('${n}',quality=${q},method=4)`])}
+await b.close()})()

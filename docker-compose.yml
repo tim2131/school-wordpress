@@ -1,0 +1,66 @@
+# 兩套 WordPress 多站台｜Docker 開發環境
+#   docker compose up --build        （第一次約 3–5 分鐘：下載 WordPress、Elementor，匯入示範內容）
+#   禾川高級中學      http://localhost:8081   英文 http://localhost:8081/en/   後台 http://localhost:8081/wp-admin/
+#   澄遠大學會計學系  http://localhost:8082   英文 http://localhost:8082/en/   後台 http://localhost:8082/wp-admin/
+#   後台帳號 editor / 密碼 demo-local-only（只開給這台電腦；要換就設 WP_ADMIN_PASSWORD，第一次啟動前有效）
+# 停止：docker compose down         內容留著
+# 重來：docker compose down -v      清掉資料庫與上傳檔，下次啟動重新匯入
+# 主題與外掛直接掛載 src/，改檔案後重新整理就看得到
+name: school-wordpress
+
+x-wp: &wp
+  build: { context: ., dockerfile: docker/Dockerfile }
+  depends_on:
+    db: { condition: service_healthy }
+
+x-env: &env
+  DB_HOST: db
+  DB_USER: wp
+  DB_PASSWORD: wp-local
+  WP_ADMIN_USER: editor
+  WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:-demo-local-only}
+  ELEMENTOR_VERSION: "4.0.0"
+
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: wp-local
+      MARIADB_ROOT_PASSWORD: root-local-only
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - dbdata:/var/lib/mysql
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 40
+
+  highschool:
+    <<: *wp
+    environment: { <<: *env, SITE: a, PORT: "8081", DB_NAME: hechuan, SITE_TITLE: 禾川高級中學 }
+    ports: ["127.0.0.1:8081:8081"]
+    volumes:
+      - highschool:/var/www/html
+      - ./src/themes/hechuan:/var/www/html/wp-content/themes/hechuan
+      - ./src/plugins/hechuan-kit:/var/www/html/wp-content/plugins/hechuan-kit
+      - ./tools:/repo/tools:ro
+      - ./media:/repo/media:ro
+
+  accounting:
+    <<: *wp
+    environment: { <<: *env, SITE: b, PORT: "8082", DB_NAME: chengyuan, SITE_TITLE: 澄遠大學會計學系 }
+    ports: ["127.0.0.1:8082:8082"]
+    volumes:
+      - accounting:/var/www/html
+      - ./src/themes/hechuan:/var/www/html/wp-content/themes/hechuan
+      - ./src/themes/chengyuan:/var/www/html/wp-content/themes/chengyuan
+      - ./src/plugins/hechuan-kit:/var/www/html/wp-content/plugins/hechuan-kit
+      - ./tools:/repo/tools:ro
+      - ./media:/repo/media:ro
+
+volumes:
+  dbdata:
+  highschool:
+  accounting:
