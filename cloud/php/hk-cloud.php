@@ -38,10 +38,17 @@ add_action( 'admin_init', function () {
 }, 0 );
 add_action( 'init', fn() => wp_deregister_script( 'heartbeat' ), 1 );
 add_filter( 'site_status_tests', '__return_empty_array' );
-add_action( 'wp_dashboard_setup', function () {
-	foreach ( [ 'dashboard_primary', 'dashboard_site_health', 'e-dashboard-overview' ] as $b ) {
-		remove_meta_box( $b, 'dashboard', 'side' );
-		remove_meta_box( $b, 'dashboard', 'normal' );
+add_action( 'do_meta_boxes', function ( $screen ) { // 控制台只留和網站內容有關的
+	if ( 'dashboard' === $screen ) {
+		foreach ( $GLOBALS['wp_meta_boxes']['dashboard'] ?? [] as $ctx => $pri ) {
+			foreach ( $pri as $boxes ) {
+				foreach ( array_keys( $boxes ) as $id ) {
+					if ( ! in_array( $id, [ 'dashboard_right_now', 'dashboard_activity', 'dashboard_quick_press' ], true ) && ! str_starts_with( $id, 'hk' ) ) {
+						remove_meta_box( $id, 'dashboard', $ctx );
+					}
+				}
+			}
+		}
 	}
 }, 99 );
 

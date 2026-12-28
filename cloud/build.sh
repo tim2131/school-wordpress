@@ -61,6 +61,7 @@ W eval 'global $wpdb; $wpdb->query("CREATE TABLE ".hk_cloud_table()." (path varc
 W user meta update editor locale zh_TW
 # 一進來就能操作：關掉歡迎畫面與新手導覽
 W user meta update editor show_welcome_panel 0
+W user meta update editor elementor_introduction '{"e-editor-one-notice-pointer":true,"black_friday_pointer_2025":true,"birthday_pointer_2025":true}' --format=json
 W user meta update editor wp_persisted_preferences '{"core":{"isInspectorSidebarOpened":true},"core/edit-post":{"welcomeGuide":false,"welcomeGuideTemplate":false,"fullscreenMode":true},"core/edit-site":{"welcomeGuide":false},"_modified":"2026-12-01T00:00:00.000Z"}' --format=json
 W eval 'foreach ([1,2] as $b) { switch_to_blog($b); delete_expired_transients(true); restore_current_blog(); }'
 $HK_PHP -r '$d=new PDO("sqlite:data/base.sqlite");$d->exec("VACUUM");'
@@ -83,6 +84,6 @@ say '樣式、程式、圖片交給 CDN；PHP 用不到的就不放進函式'
 node -e '
 const fs=require("fs"),p=require("path"),X=/\.(css|js|mjs|svg|png|gif|jpe?g|webp|woff2?|ttf|eot|ico|pdf|vtt|mp4|webm|json|htm|swf|wav|mp3)$/i;
 // 只給瀏覽器用、PHP 不會讀的：從函式拿掉（函式越小，第一次啟動越快）
-const only=/^wp-(admin|includes)\/(js|images)\/.*\.(js|png|gif|jpe?g|svg|webp|wav|mp3|swf)$|^wp-content\/plugins\/elementor\/assets\/(js|lib|images)\/|^wp-content\/uploads\/.*\.(mp4|pdf|vtt)$/i;
+const only=/^wp-(admin|includes)\/js\/.*\.js$|^wp-content\/plugins\/elementor\/assets\/js\/.*\.js$|^wp-content\/plugins\/elementor\/assets\/lib\/.*\.(js|svg|woff2?|ttf|eot|png|gif|jpe?g)$|^wp-content\/uploads\/.*\.(mp4|pdf|vtt)$/i;
 let a=0,b=0;const go=(d)=>{for(const x of fs.readdirSync("wp/"+d,{withFileTypes:true})){const r=p.posix.join(d,x.name);if(x.isDirectory()){go(r);continue}if(!X.test(x.name)||/block\.json$|theme\.json$|composer\.json$/.test(x.name))continue;const t="dist/"+r;fs.mkdirSync(p.dirname(t),{recursive:true});if(only.test(r)){fs.renameSync("wp/"+r,t);b++}else{fs.copyFileSync("wp/"+r,t);a++}}};go("");console.log(`   共用 ${a} 個、只給瀏覽器 ${b} 個`)'
 du -sh dist wp data

@@ -2,7 +2,7 @@
 // 一般瀏覽不會進來這裡（vercel.json 直接給靜態頁）；只有按了「進後台試用」、帶著試用 cookie 的人才會。
 const fs = require('node:fs'), fsp = fs.promises, path = require('node:path'), crypto = require('node:crypto');
 const php = require('serverlesswp');
-const store = require('./store.js');
+const store = require('../lib/store.js');
 
 const ROOT = path.resolve(__dirname, '..'), DB = '/tmp/hk', HOURS = 2, COOKIE = 'hk_demo', VER = 'hk_v';
 const SECRET = fs.readFileSync(path.join(ROOT, 'data/secret'), 'utf8').trim(), SECURE = process.env.VERCEL ? '; Secure' : '';

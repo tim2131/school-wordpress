@@ -1,2 +1,0 @@
-cloud/api/store.js
-bundle-del.txt
