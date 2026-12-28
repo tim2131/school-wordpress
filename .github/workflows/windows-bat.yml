@@ -1,0 +1,48 @@
+# 雙擊啟動檔（.bat）在真的 Windows 上跑一次：Docker 用替身，網站用本機的兩個埠，確認流程、中文和開啟的網址都對
+name: 雙擊啟動檔測試
+on:
+  push:
+    paths: ['*.bat', '.github/workflows/windows-bat.yml']
+  workflow_dispatch:
+jobs:
+  bat:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: 準備替身
+        shell: bash
+        run: |
+          mkdir -p stub www/en && echo ok > www/en/index.html && echo ok > www/index.html
+          cat > stub/main.go <<'G'
+          package main
+          import ("fmt"; "os"; "strings")
+          func main() { f, _ := os.OpenFile(os.Getenv("STUB_LOG"), os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644); fmt.Fprintln(f, strings.Join(os.Args[1:], " ")); f.Close(); if len(os.Args) > 2 && os.Args[2] == os.Getenv("STUB_FAIL") { os.Exit(1) } }
+          G
+          (cd stub && go mod init stub >/dev/null 2>&1; go build -o docker.exe main.go)
+          ls -la stub
+      - name: 正常啟動
+        shell: pwsh
+        run: |
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $env:PATH = "$PWD\stub;$env:PATH"; $env:STUB_LOG = "$PWD\log.txt"; $env:STUB_FAIL = ""
+          $a = Start-Process python -ArgumentList '-m','http.server','8081','-d','www' -PassThru -WindowStyle Hidden
+          $b = Start-Process python -ArgumentList '-m','http.server','8082','-d','www' -PassThru -WindowStyle Hidden
+          Start-Sleep 3
+          '' | cmd /c "啟動網站.bat" | Tee-Object out.txt; $code = $LASTEXITCODE
+          Get-Content log.txt
+          if ($code -ne 0) { throw "結束碼 $code" }
+          if (-not (Select-String -Path out.txt -Pattern '好了，兩個網站已經在瀏覽器打開' -Encoding utf8)) { throw '沒有看到完成訊息' }
+          if (-not (Select-String -Path log.txt -Pattern 'compose up -d --build')) { throw '沒有啟動' }
+          '' | cmd /c "停止網站.bat" | Tee-Object out2.txt
+          if (-not (Select-String -Path log.txt -Pattern 'compose stop')) { throw '沒有停止' }
+      - name: 啟動失敗時要顯示紀錄
+        shell: pwsh
+        run: |
+          [Console]::OutputEncoding = [Text.Encoding]::UTF8
+          $env:PATH = "$PWD\stub;$env:PATH"; $env:STUB_LOG = "$PWD\log3.txt"; $env:STUB_FAIL = "up"
+          '' | cmd /c "啟動網站.bat" | Tee-Object out3.txt; $code = $LASTEXITCODE
+          Get-Content log3.txt
+          if ($code -ne 1) { throw "應該回報失敗，結束碼 $code" }
+          if (-not (Select-String -Path log3.txt -Pattern 'compose logs')) { throw '沒有印出紀錄' }
+          exit 0
