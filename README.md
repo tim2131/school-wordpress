@@ -8,7 +8,7 @@
 | 主題 | `hechuan` | `chengyuan`（`hechuan` 的子主題） |
 | 內容 | 36 頁、38 則消息、8 本相簿（中英各一份） | 26 頁、25 則消息、14 本相簿（中英各一份） |
 
-學校、人物、照片與內容皆為虛構，插圖是自己畫的。展示版是匯出的靜態網站；要進後台編輯，用下面的 Docker 啟動。
+學校、人物、照片與內容皆為虛構，插圖是自己畫的。展示版是匯出的靜態網站。要進後台編輯，可以用雲端試用版，或用下面的 Docker 在自己的電腦啟動。
 
 > 設計延伸自我做過的學校網站經驗，程式從頭重寫。開發過程使用 AI（Claude）協作：我決定需求、設計方向與驗收，AI 協助寫程式與測試。
 
@@ -29,6 +29,23 @@ docker compose up --build
 `docker compose down` 停止，內容會留著；`docker compose down -v` 全部清掉重來。
 
 主題和外掛直接掛載 `src/`，改完重新整理就看得到。
+
+## 雲端試用版（Vercel）
+
+`cloud/` 把同樣的主題、外掛、內容放上 Vercel，不用安裝就能進後台：
+
+```
+一般瀏覽 ──→ 靜態頁（不啟動 PHP，直接開）
+/demo ─────→ 發一份試用資料 → WordPress 後台（自動登入）
+               ├ 每位訪客一個 SQLite 檔，互相看不到
+               ├ 內容真的有改才存檔（Vercel Blob），換主機也找得到
+               └ 兩小時後清除；不寄信、不連外、不能裝外掛
+```
+
+- 建置時從官方網站下載 WordPress、Elementor、SQLite 驅動，安裝多站台、匯入內容、匯出靜態頁，全部在 `cloud/build.sh`。
+- PHP 由 [ServerlessWP](https://github.com/mitchmac/serverlesswp-node) 提供。
+- 本機測試：`cd cloud && npm ci && SITE=a HK_HOST=localhost:3000 HK_SCHEME=http npm run build && npm start`，另開視窗 `node test.js`。
+- 部署：在 Vercel 匯入這個專案兩次，Root Directory 選 `cloud`，環境變數 `SITE` 分別填 `a`、`b`，再連一個 Blob 儲存空間。
 
 ## 只用 Elementor 免費版
 
@@ -57,6 +74,7 @@ src/plugins/hechuan-kit 16 個 Elementor 元件、相簿、行事曆、表單、
 tools/                  示範內容（*-zh.js、*-en.js）、匯入、匯出、檢查程式
 media/                  插圖、影片、字幕、PDF
 docker/                 安裝腳本
+cloud/                  雲端試用版（Vercel）
 ```
 
 ## 檢查

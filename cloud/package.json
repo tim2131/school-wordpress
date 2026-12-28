@@ -1,0 +1,8 @@
+{
+  "name": "school-wordpress-cloud",
+  "private": true,
+  "description": "把兩套 WordPress 多站台放上 Vercel：一般瀏覽是靜態頁，進後台試用時才啟動 PHP，每位訪客一份自己的資料",
+  "engines": { "node": "22.x" },
+  "scripts": { "build": "bash build.sh", "start": "node local.js", "test": "node test.js" },
+  "dependencies": { "@vercel/blob": "^2.3.3", "serverlesswp": "0.7.4" }
+}

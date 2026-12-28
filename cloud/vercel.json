@@ -1,0 +1,63 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --no-audit --no-fund",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "regions": [
+    "hnd1"
+  ],
+  "functions": {
+    "api/index.js": {
+      "includeFiles": "{wp/**,data/**,php/router.php,node_modules/serverlesswp/php-files/**}",
+      "maxDuration": 60,
+      "memory": 2048
+    }
+  },
+  "build": {
+    "env": {
+      "NODEJS_AWS_HANDLER_NAME": "handler"
+    }
+  },
+  "routes": [
+    {
+      "src": "^(?:/en)?/((?:wp-admin|wp-includes|wp-content/(?:plugins|themes|uploads))/.+\\.(?:css|js|mjs|svg|png|gif|jpg|jpeg|webp|woff|woff2|ttf|eot|ico|pdf|vtt|mp4|webm|json|htm|wav|mp3))$",
+      "headers": {
+        "Cache-Control": "public, max-age=86400, s-maxage=864000"
+      },
+      "continue": true
+    },
+    {
+      "src": "^(?:/en)?/((?:wp-admin|wp-includes|wp-content/(?:plugins|themes|uploads))/.+\\.(?:css|js|mjs|svg|png|gif|jpg|jpeg|webp|woff|woff2|ttf|eot|ico|pdf|vtt|mp4|webm|json|htm|wav|mp3))$",
+      "dest": "/$1",
+      "check": true
+    },
+    {
+      "src": "^/(?:demo(?:/exit)?/?|(?:en/)?wp-(?:admin|login\\.php|json|comments-post\\.php|content/uploads).*)$",
+      "dest": "/api/index.js"
+    },
+    {
+      "src": "^/.*$",
+      "has": [
+        {
+          "type": "cookie",
+          "key": "hk_demo"
+        }
+      ],
+      "dest": "/api/index.js"
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "^/en/.*$",
+      "status": 404,
+      "dest": "/en/404/index.html"
+    },
+    {
+      "src": "^/.*$",
+      "status": 404,
+      "dest": "/404/index.html"
+    }
+  ]
+}

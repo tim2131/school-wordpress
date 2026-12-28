@@ -11,6 +11,12 @@ require_once ABSPATH . 'wp-admin/includes/image.php';
 require_once ABSPATH . 'wp-admin/includes/file.php';
 require_once ABSPATH . 'wp-admin/includes/nav-menu.php';
 
+// ── 作者用網站管理員，後台列表才看得到是誰發的
+if ( $hk_author = get_user_by( 'login', get_super_admins()[0] ?? '' ) ) {
+	wp_set_current_user( $hk_author->ID );
+	kses_remove_filters();
+}
+
 // ── 設定
 if ( ! $en && ! in_array( 'zh_TW', get_available_languages(), true ) ) {
 	WP_CLI::error( '請先安裝中文語言包：wp language core install zh_TW' );

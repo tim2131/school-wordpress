@@ -1,6 +1,7 @@
 // 把跑起來的 WordPress 匯出成不用伺服器的網站（放 GitHub Pages）。
 // 用法：node export.js <網站網址> <公開路徑> <輸出資料夾>
 //   例：node export.js http://localhost:8081 /school-wordpress/highschool dist/highschool
+// 網站網址和實際連線的位置不同時（雲端建置）：EXPORT_FETCH=http://127.0.0.1:8123
 // 做的事：逐頁抓下來（含頁籤、分頁、月份、處室），換成公開路徑；?tab=x&pg=2 存成 /_tab-x_pg-2/；搜尋改成在瀏覽器裡找
 const fs = require('fs'), path = require('path');
 const [, , HOST, BASE, OUT] = process.argv, PUB = BASE.replace(/\/$/, '');
@@ -19,10 +20,10 @@ const where = (u) => {
   const s = Q.filter((k) => x.searchParams.get(k)).map((k) => `${k}=${encodeURIComponent(x.searchParams.get(k))}`).join('&');
   return { page: 1, to: p.replace(/\/?$/, '/') + (q ? `_${q}/` : ''), get: p + (s ? '?' + s : ''), hash: x.hash };
 };
-const get = async (u) => { for (let i = 0; ; i++) { try { return await fetch(HOST + u, { redirect: 'follow' }) } catch (e) { if (i > 3) throw e; await new Promise((r) => setTimeout(r, 500)) } } };
+const get = async (u) => { for (let i = 0; ; i++) { try { return await fetch((process.env.EXPORT_FETCH || HOST) + u, { redirect: process.env.EXPORT_FETCH ? 'manual' : 'follow' }) } catch (e) { if (i > 3) throw e; await new Promise((r) => setTimeout(r, 500)) } } };
 const swap = (t, from) => t
   .replace(new RegExp(esc + '(/[^\\s"\'<>)\\\\]*)?', 'g'), (m) => {
-    if (m === HOST) return PUB;
+    if (m === HOST) return PUB || '/';
     const tail = /[,;]$/.exec(m)?.[0] === ',' ? ',' : '', w = where(tail ? m.slice(0, -1) : m);
     if (!w) return PUB + m.slice(HOST.length);
     if (w.page) { if (!w.done && !pages.has(w.to)) pages.set(w.to, { get: w.get, from }) } else assets.add(w.ics ? 'ICS ' + w.get + ' ' + w.to : w.get);

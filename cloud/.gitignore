@@ -1,0 +1,7 @@
+/wp/
+/data/
+/dist/
+/.cache/
+/node_modules/
+/fail-*.png
+/.vercel/
