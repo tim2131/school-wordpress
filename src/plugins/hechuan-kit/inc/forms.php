@@ -68,7 +68,7 @@ add_action( 'rest_api_init', function () {
 				return new WP_REST_Response( [ 'ok' => false, 'errors' => [ 'form' => hk_form_error( 'busy' ) ] ], 429 );
 			}
 			set_transient( $key, $n + 1, MINUTE_IN_SECONDS );
-			$id = wp_insert_post( [ 'post_type' => 'hk_mail', 'post_status' => 'private', 'post_title' => $v['name'] . '：' . ( $v['topic'] ?: mb_substr( $v['text'], 0, 20 ) ) ] );
+			$id = wp_insert_post( [ 'post_type' => 'hk_mail', 'post_status' => 'private', 'post_title' => $v['name'] . ( hk_is_en() ? ': ' : '：' ) . ( $v['topic'] ?: mb_substr( $v['text'], 0, 20 ) ) ] );
 			if ( ! $id || is_wp_error( $id ) ) {
 				return new WP_REST_Response( [ 'ok' => false, 'errors' => [ 'form' => hk_form_error( 'fail' ) ] ], 500 );
 			}

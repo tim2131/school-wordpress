@@ -104,3 +104,19 @@ add_action( 'admin_enqueue_scripts', function () {
 		wp_enqueue_script( 'hk-albums', HK_URL . 'assets/albums-admin.js', [], (string) filemtime( HK_DIR . 'assets/albums-admin.js' ), true );
 	}
 } );
+
+/** 後台保持乾淨：控制台只留和網站內容有關的，拿掉外掛的宣傳彈窗 */
+add_action( 'do_meta_boxes', function ( $screen ) { // 控制台只留和網站內容有關的
+	if ( 'dashboard' === $screen ) {
+		foreach ( $GLOBALS['wp_meta_boxes']['dashboard'] ?? [] as $ctx => $pri ) {
+			foreach ( $pri as $boxes ) {
+				foreach ( array_keys( $boxes ) as $id ) {
+					if ( ! in_array( $id, [ 'dashboard_right_now', 'dashboard_activity', 'dashboard_quick_press' ], true ) && ! str_starts_with( $id, 'hk' ) ) {
+						remove_meta_box( $id, 'dashboard', $ctx );
+					}
+				}
+			}
+		}
+	}
+}, 99 );
+add_filter( 'get_user_metadata', fn( $v, $id, $key ) => 'elementor_introduction' === $key ? [ array_fill_keys( [ 'e-editor-one-notice-pointer', 'black_friday_pointer_2025', 'birthday_pointer_2025' ], true ) ] : $v, 10, 3 );

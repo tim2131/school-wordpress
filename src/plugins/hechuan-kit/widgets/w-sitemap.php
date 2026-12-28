@@ -1,7 +1,7 @@
 <?php
 /** 網站導覽：直接讀主選單，選單改了這裡就跟著改 */
 class HK_Sitemap extends HK_Widget {
-	protected string $id_ = 'sitemap'; protected string $name_ = '網站導覽'; protected string $icon_ = 'eicon-site-map'; protected bool $has_head = false;
+	protected string $id_ = 'sitemap'; protected string $name_ = '網站導覽'; protected string $icon_ = 'eicon-sitemap'; protected bool $has_head = false;
 	protected function fields(): void {
 		$this->add_control( 'tip', [ 'type' => \Elementor\Controls_Manager::RAW_HTML, 'raw' => '內容來自「外觀 → 選單」的主選單和頁尾選單。', 'content_classes' => 'elementor-panel-alert elementor-panel-alert-info' ] );
 	}

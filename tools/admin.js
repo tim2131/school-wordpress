@@ -16,6 +16,16 @@ const H = process.argv[2] || 'http://localhost:8081', S = process.argv[3] || 'sh
     await go('edit.php'); await shot(k + 'posts');
     await go('edit.php?page=hk-albums'); await shot(k + 'albums');
     await go('edit.php?post_type=hk_event'); await shot(k + 'events');
+    await go('edit.php?post_type=hk_staff'); await shot(k + 'staff');
+    await go('edit.php?post_type=hk_mail'); await shot(k + 'inbox');
+    await go('edit.php?post_type=hk_code'); await shot(k + 'code');
+    await p.click('.row-title'); await p.waitForSelector('#hk_code_box .CodeMirror'); await shot(k + 'code-edit');
+    // 首頁＋自製元件清單
+    const hid = await p.evaluate(async (u) => (await (await fetch(u)).json())[0].id, `${H}${L}/wp-json/wp/v2/pages?slug=home`);
+    await p.goto(`${H}${L}/wp-admin/post.php?post=${hid}&action=elementor`, { waitUntil: 'load' });
+    await p.waitForFunction(() => { const x = document.querySelector('#elementor-loading'); return window.elementor && x && getComputedStyle(x).display === 'none' }, null, { timeout: 120000 });
+    await p.evaluate(() => { for (const x of document.querySelectorAll('#e-checklist,[id*=checklist],.e-notice-bar,#elementor-panel-get-pro-elements-sticky')) x.remove() ; try { window.$e.run('navigator/close') } catch (e) {} });
+    await p.waitForTimeout(2500); await shot(k + 'editor-home');
     // 相簿牆在哪一頁：會計系英文站在首頁，其他在相簿頁
     const slug = B && L ? 'home' : 'gallery', id = await p.evaluate(async (u) => (await (await fetch(u)).json())[0].id, `${H}${L}/wp-json/wp/v2/pages?slug=${slug}`);
     const t0 = Date.now(); await p.goto(`${H}${L}/wp-admin/post.php?post=${id}&action=elementor`, { waitUntil: 'load' });

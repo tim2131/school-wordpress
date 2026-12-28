@@ -224,6 +224,25 @@ foreach ( $d['pages'] as $p ) {
 	update_post_meta( $id, '_elementor_data', wp_slash( wp_json_encode( $out ) ) );
 }
 
+// ── 收件匣的示範來信（人名、信箱都是虛構的）
+$en    = str_contains( home_url( '/' ), '/en' );
+$mails = 'chengyuan' === get_stylesheet() ? [
+	[ '周子晴', 'tzuching@example.com', '碩士班招生', '想請問在職生可以報考一般生的碩士班嗎？需要工作年資證明嗎？', 'Grace Chou', 'Master’s admissions', 'Can someone who works full time apply for the regular master’s programme? Do I need proof of work experience?' ],
+	[ '明德會計師事務所 林小姐', 'hr@example.com', '徵才與實習', '我們想找三位大三、大四同學暑期實習，請問怎麼把職缺放到系網？', 'Ms Lin, Mingde CPA', 'Jobs and internships', 'We would like to offer three summer internships. How can we post them on the department website?' ],
+	[ '吳承恩', 'wu@example.com', '大學部招生', '個人申請的備審資料，需要附會計相關的活動證明嗎？', 'Ian Wu', 'Undergraduate admissions', 'Should my application include proof of accounting-related activities?' ],
+] : [
+	[ '陳美玲', 'meiling@example.com', '招生與報名', '孩子目前國三，想念設計相關的科別，請問可以先參加校園參觀嗎？', 'Meiling Chen', 'Admissions', 'My child is in ninth grade and wants to study design. Can we join a campus tour first?' ],
+	[ '劉冠宇', 'kuanyu@example.com', '場地借用', '社區籃球隊想在週六下午借用體育館兩小時，請問怎麼申請？', 'Kevin Liu', 'Venue booking', 'Our community basketball team would like to use the gym for two hours on Saturday. How do we apply?' ],
+	[ '張雅雯', 'yawen@example.com', '在校學生的問題', '寒假交通車的時間表，和平常上課日一樣嗎？', 'Vivian Chang', 'Current students', 'Is the winter break bus schedule the same as on school days?' ],
+];
+foreach ( $mails as $i => $m ) {
+	[ $name, $topic, $text ] = $en ? [ $m[4], $m[5], $m[6] ] : [ $m[0], $m[2], $m[3] ];
+	$id = wp_insert_post( [ 'post_type' => 'hk_mail', 'post_status' => 'private', 'post_title' => $name . ( $en ? ": " : "：" ) . $topic, 'post_date' => gmdate( 'Y-m-d H:i:s', time() + 8 * 3600 - ( $i * 26 + 3 ) * 3600 ) ] );
+	foreach ( [ 'name' => $name, 'email' => $m[1], 'topic' => $topic, 'text' => $text ] as $k => $v ) {
+		update_post_meta( $id, "hk_m_$k", $v );
+	}
+}
+
 // ── 外觀 → 自訂 → 附加 CSS、自訂程式碼（檔案在 src/custom）
 $cdir = dirname( __DIR__ ) . '/src/custom';
 $site = 'chengyuan' === get_stylesheet() ? 'accounting' : 'highschool';

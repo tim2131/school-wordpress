@@ -4,7 +4,11 @@ defined( 'ABSPATH' ) || exit;
 
 add_action( 'elementor/elements/categories_registered', function ( $m ) {
 	$m->add_category( 'hechuan', [ 'title' => '學校元件', 'icon' => 'eicon-site-logo' ] );
-} );
+	// 排到最上面：編輯的人一打開就看得到，不用往下捲
+	( function () {
+		$this->categories = [ 'hechuan' => $this->categories['hechuan'] ] + $this->categories;
+	} )->call( $m );
+}, 999 );
 
 add_action( 'elementor/widgets/register', function ( $manager ) {
 	require_once HK_DIR . 'widgets/base.php';

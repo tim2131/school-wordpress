@@ -63,7 +63,6 @@ W eval 'global $wpdb; $wpdb->query("CREATE TABLE ".hk_cloud_table()." (path varc
 W user meta update editor locale zh_TW
 # 一進來就能操作：關掉歡迎畫面與新手導覽
 W user meta update editor show_welcome_panel 0
-W user meta update editor elementor_introduction '{"e-editor-one-notice-pointer":true,"black_friday_pointer_2025":true,"birthday_pointer_2025":true}' --format=json
 W user meta update editor wp_persisted_preferences '{"core":{"isInspectorSidebarOpened":true},"core/edit-post":{"welcomeGuide":false,"welcomeGuideTemplate":false,"fullscreenMode":true},"core/edit-site":{"welcomeGuide":false},"_modified":"2026-12-01T00:00:00.000Z"}' --format=json
 W eval 'foreach ([1,2] as $b) { switch_to_blog($b); delete_expired_transients(true); restore_current_blog(); }'
 $HK_PHP -r '$d=new PDO("sqlite:data/base.sqlite");$d->exec("VACUUM");'
