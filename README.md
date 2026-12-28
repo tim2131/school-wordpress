@@ -1,0 +1,77 @@
+# 兩套學校 WordPress 網站
+
+兩個 WordPress 多站台，各有中文站與英文站（共 4 個網站）。同一個自製外掛，兩個主題：
+
+| | 禾川高級中學 | 澄遠大學會計學系 |
+|---|---|---|
+| 展示版 | [中文](https://tim2131.github.io/school-wordpress/highschool/)・[English](https://tim2131.github.io/school-wordpress/highschool/en/) | [中文](https://tim2131.github.io/school-wordpress/accounting/)・[English](https://tim2131.github.io/school-wordpress/accounting/en/) |
+| 主題 | `hechuan` | `chengyuan`（`hechuan` 的子主題） |
+| 內容 | 36 頁、38 則消息、8 本相簿（中英各一份） | 26 頁、25 則消息、14 本相簿（中英各一份） |
+
+學校、人物、照片與內容皆為虛構，插圖是自己畫的。展示版是匯出的靜態網站；要進後台編輯，用下面的 Docker 啟動。
+
+> 設計延伸自我做過的學校網站經驗，程式從頭重寫。開發過程使用 AI（Claude）協作：我決定需求、設計方向與驗收，AI 協助寫程式與測試。
+
+## 啟動（Docker）
+
+```bash
+docker compose up --build
+```
+
+第一次約 3–5 分鐘，會自動安裝 WordPress、中文語言包、Elementor，並匯入示範內容。
+
+| | 網站 | 後台 |
+|---|---|---|
+| 高中 | http://localhost:8081　／　http://localhost:8081/en/ | http://localhost:8081/wp-admin/ |
+| 會計系 | http://localhost:8082　／　http://localhost:8082/en/ | http://localhost:8082/wp-admin/ |
+
+後台帳號 `editor`，密碼 `demo-local-only`（只有這台電腦連得到）。
+`docker compose down` 停止，內容會留著；`docker compose down -v` 全部清掉重來。
+
+主題和外掛直接掛載 `src/`，改完重新整理就看得到。
+
+## 只用 Elementor 免費版
+
+Elementor Pro 才有的頁籤、輪播、文章列表、表單，改用自製外掛 `hechuan-kit` 的 16 個 Elementor 元件：
+
+| 元件 | 重點 |
+|---|---|
+| 公告 | 頁籤、分頁、載入更多。網址會記住頁籤與頁數，按上一頁不會跳回第一個頁籤 |
+| 頁籤列 | 手機可以左右滑，下面有橫軸可以拖，選到的自動移到中間 |
+| 相簿 | 文章發布後自動出現；可以拖拉排序、置頂，在 Elementor 編輯器裡也能直接拖 |
+| 輪播 | 箭頭、圓點、暫停、手機滑動、鍵盤；文字是真的文字，不是圖片 |
+| 行事曆 | 後台新增活動就會出現，可以下載 .ics |
+| 表單 | 送出後存在後台「收件匣」，不寄到外部服務 |
+| 其他 | 卡片、快速連結、師資、手風琴、時間軸、影片與字幕、圖文、影音專區、網站導覽 |
+
+另外有「發布前檢查」：文章列表會標出沒有封面、還沒有英文版、連結打不開，或看起來像測試的文章。
+
+顏色在「外觀 → 自訂」可以改，整個網站一起換。
+
+## 資料夾
+
+```
+src/themes/hechuan      高中主題（兩套共用的版型結構在 base.css，外觀在 skin.css）
+src/themes/chengyuan    會計系子主題，只放不一樣的地方
+src/plugins/hechuan-kit 16 個 Elementor 元件、相簿、行事曆、表單、後台檢查
+tools/                  示範內容（*-zh.js、*-en.js）、匯入、匯出、檢查程式
+media/                  插圖、影片、字幕、PDF
+docker/                 安裝腳本
+```
+
+## 檢查
+
+```bash
+cd tools
+npm i playwright && npx playwright install chromium
+node check.js http://localhost:8081    # 11 種寬度逐頁檢查：跑版、文字重疊、被切掉、孤字、空區塊、壞連結
+node act.js http://localhost:8081      # 桌機、平板、手機 × 中英文的功能測試
+```
+
+改了示範內容之後，在 `tools/` 執行 `node build-seed.js pages-zh.js content-zh.js pages-en.js content-en.js ../media/seed-a`（會計系是 `b-` 開頭的四個檔案、`../media/seed-b`），再 `docker compose down -v && docker compose up`。
+
+每次推上 GitHub，會自動用 Docker 從頭安裝、檢查，再把匯出的展示版發布到 GitHub Pages。
+
+## 授權
+
+主題與外掛以 GPL-2.0-or-later 授權（與 WordPress 相同）。字型 Noto Sans TC、Roboto、Roboto Slab、Stardos Stencil 為 SIL OFL 1.1／Apache 2.0，授權文件在 `src/themes/hechuan/assets/fonts/`。
