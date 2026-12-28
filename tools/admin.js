@@ -14,6 +14,13 @@ const H = process.argv[2] || 'http://localhost:8081', S = process.argv[3] || 'sh
     const k = L ? 'en-' : 'zh-', go = async (u) => { await p.goto(H + L + '/wp-admin/' + u, { waitUntil: 'networkidle' }); await p.evaluate(() => { for (const x of document.querySelectorAll('.notice,.update-nag,.welcome-panel,.e-notice')) x.remove() }) };
     await go('index.php'); await shot(k + 'dashboard');
     await go('edit.php'); await shot(k + 'posts');
+    // 發布前檢查：先放兩篇有問題的文章，拍完就刪掉
+    const bad = await p.evaluate(async ([H, en]) => {
+      const N = (await (await fetch(H + '/wp-admin/admin-ajax.php?action=rest-nonce')).text()).trim(), J = { 'X-WP-Nonce': N, 'Content-Type': 'application/json' }, ids = [];
+      for (const x of en ? [['Library opening hours', '<p>See the <a href="' + H + '/library-hours/">new hours</a>.</p>'], ['校慶路跑開始報名', '<p>Sign up by Friday.</p>']] : [['圖書館寒假開放時間', '<p>開放時間請看<a href="' + H + '/library-hours/">這一頁</a>。</p>'], ['測試 校慶路跑報名', '<p>報名到星期五。</p>']]) ids.push((await (await fetch(H + '/wp-json/wp/v2/posts', { method: 'POST', headers: J, body: JSON.stringify({ title: x[0], content: x[1], status: 'publish' }) })).json()).id);
+      return ids }, [H + L, !!L]);
+    await go('edit.php'); await shot(k + 'check'); await go('index.php'); await shot(k + 'dashboard-check');
+    await p.evaluate(async ([H, ids]) => { const N = (await (await fetch(H + '/wp-admin/admin-ajax.php?action=rest-nonce')).text()).trim(); for (const id of ids) await fetch(`${H}/wp-json/wp/v2/posts/${id}?force=true`, { method: 'DELETE', headers: { 'X-WP-Nonce': N } }) }, [H + L, bad]);
     await go('edit.php?page=hk-albums'); await shot(k + 'albums');
     await go('edit.php?post_type=hk_event'); await shot(k + 'events');
     await go('edit.php?post_type=hk_staff'); await shot(k + 'staff');
