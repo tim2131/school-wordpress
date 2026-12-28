@@ -16,9 +16,10 @@ $table_prefix = 'wp_';
 
 define( 'WP_MEMORY_LIMIT', '512M' );
 define( 'WP_DEBUG', false );
+define( 'FS_METHOD', 'direct' );
 define( 'DISABLE_WP_CRON', true );
 define( 'AUTOMATIC_UPDATER_DISABLED', true );
-define( 'WP_HTTP_BLOCK_EXTERNAL', true );
+define( 'WP_HTTP_BLOCK_EXTERNAL', ! getenv( 'HK_BUILDING' ) ); // 上線後不連外；建置時要下載中文語言包
 define( 'DISALLOW_FILE_EDIT', true );
 define( 'DISALLOW_FILE_MODS', ! defined( 'WP_CLI' ) );
 define( 'CONCATENATE_SCRIPTS', false ); // 後台的程式和樣式各自從 CDN 拿，不經過 PHP
