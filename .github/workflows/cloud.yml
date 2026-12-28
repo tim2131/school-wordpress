@@ -1,0 +1,39 @@
+# 雲端試用版（Vercel）：從官方網站下載 WordPress 與 Elementor 建置一次，再用瀏覽器實際走一遍試用流程
+name: 雲端試用版測試
+on:
+  push:
+    branches: [main]
+    paths: ['cloud/**', 'src/**', 'media/**', 'tools/seed.php', 'tools/export.js', '.github/workflows/cloud.yml']
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: cloud, cancel-in-progress: true }
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix: { include: [{ site: a, name: 高中 }, { site: b, name: 會計系 }] }
+    env: { SITE: '${{ matrix.site }}', HK_HOST: 'localhost:3000', HK_SCHEME: http, HK_STORE_DIR: /tmp/hk-store }
+    defaults: { run: { working-directory: cloud } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+      - name: 建置（安裝 WordPress、匯入內容、匯出靜態頁）
+        run: npm run build
+      - name: 啟動
+        run: |
+          nohup node local.js > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3000/ && exit 0; sleep 1; done; exit 1
+      - name: 用瀏覽器走一遍：進後台、Elementor 編輯、上傳、發文、離開
+        run: |
+          sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+          npm i --no-save --silent playwright && npx playwright install --with-deps chromium > /dev/null
+          node test.js http://localhost:3000
+      - name: 失敗時留下畫面與紀錄
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with: { name: 'cloud-${{ matrix.site }}', path: "cloud/fail-*.png\ncloud/server.log", if-no-files-found: ignore }
