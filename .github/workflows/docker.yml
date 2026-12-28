@@ -1,0 +1,82 @@
+# 每次推上 GitHub：用 Docker 從頭裝一次兩套 WordPress → 檢查 → 匯出成靜態展示版 → 發布到 GitHub Pages
+name: 安裝測試與發布
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'docs/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  up:
+    name: docker compose up --build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - name: 建置並啟動
+        run: docker compose up --build -d
+      - name: 等兩個網站裝好（安裝 WordPress、Elementor、匯入內容）
+        run: |
+          for i in $(seq 1 120); do
+            a=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8081/en/) || a=000
+            b=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8082/en/) || b=000
+            [ "$a" = "200" ] && [ "$b" = "200" ] && echo "已啟動（第 $i 次檢查）" && exit 0
+            sleep 5
+          done
+          echo "沒有啟動（高中 $a、會計系 $b）" && exit 1
+      - name: 檢查前台
+        run: |
+          set -e
+          ok() { curl -sf "$1" | grep -q "$2" && echo "✓ $1"; }
+          ok http://localhost:8081/ 禾川高級中學
+          ok http://localhost:8081/about/emblem/ 校徽
+          ok "http://localhost:8081/news/?tab=grant" 獎助學金
+          ok http://localhost:8081/en/about/emblem/ 'Our emblem'
+          ok http://localhost:8082/ 澄遠大學
+          ok http://localhost:8082/courses/outline/ 課程大綱
+          ok http://localhost:8082/en/gallery/ 'Photo Gallery'
+      - name: 檢查後台登入與多站台
+        run: |
+          set -e
+          for p in 8081 8082; do
+            curl -s -o /dev/null -c jar$p -b "wordpress_test_cookie=WP%20Cookie%20check" --data-urlencode log=editor --data-urlencode pwd=demo-local-only -d testcookie=1 http://localhost:$p/wp-login.php
+            curl -sf -b jar$p http://localhost:$p/wp-admin/network/sites.php | grep -q '/en/' && echo "✓ $p 後台可以登入，看得到兩個站"
+          done
+      - name: 匯出靜態展示版
+        run: |
+          node tools/export.js http://localhost:8081 /${{ github.event.repository.name }}/highschool dist/highschool
+          node tools/export.js http://localhost:8082 /${{ github.event.repository.name }}/accounting dist/accounting
+          cp pages/* dist/
+      - uses: actions/upload-pages-artifact@v4
+        with: { path: dist }
+      - name: 重新啟動後內容還在
+        run: |
+          set -e
+          docker compose restart highschool
+          for i in $(seq 1 30); do curl -sf http://localhost:8081/about/dorm/ > /dev/null && echo "✓ 重啟正常" && exit 0; sleep 3; done
+          exit 1
+      - name: 失敗時顯示紀錄
+        if: failure()
+        run: docker compose logs --tail=200
+      - name: 關閉
+        if: always()
+        run: docker compose down -v
+
+  deploy:
+    name: 發布到 GitHub Pages
+    needs: up
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4
