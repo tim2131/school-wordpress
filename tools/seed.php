@@ -16,6 +16,8 @@ if ( ! $en && ! in_array( 'zh_TW', get_available_languages(), true ) ) {
 	WP_CLI::error( '請先安裝中文語言包：wp language core install zh_TW' );
 }
 update_option( 'WPLANG', $en ? '' : 'zh_TW' );
+update_option( 'blogname', $d['name'] );
+update_option( 'blogdescription', '' );
 update_option( 'timezone_string', 'Asia/Taipei' );
 update_option( 'date_format', $en ? 'j F Y' : 'Y/m/d' );
 update_option( 'start_of_week', 0 );

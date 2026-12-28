@@ -4,6 +4,7 @@ const W=(t,s={})=>({w:'hk-'+t,s});
 const tabs=(...a)=>a.map(([label,cat])=>({label,cat}));
 const ft='<p>';
 module.exports={
+name:'禾川高級中學',
 menu:[['關於禾川','/about/',[['學校簡介','/about/'],['校史','/about/history/'],['校徽與校歌','/about/emblem/'],['校園巡禮','/about/campus/'],['家長會與校友會','/about/parents/'],['宿舍','/about/dorm/'],['校內分機','/about/extensions/'],['交通方式','/about/transport/']]],['最新消息','/news/',[['重要公告','/news/?tab=notice'],['處室公告','/news/?tab=office'],['榮譽榜','/news/?tab=honor'],['升學榜單','/news/?tab=result'],['獎助學金','/news/?tab=grant'],['校園新鮮事','/life/'],['校園相簿','/gallery/']]],['教學單位','/schools/',[['國中部','/schools/junior/'],['高中部','/schools/senior/'],['高職部','/schools/vocational/'],['課程計畫','/schools/curriculum/'],['師資陣容','/staff/']]],['行政單位','/offices/'],['招生專區','/admissions/',[['招生活動','/admissions/'],['入學管道','/admissions/apply/'],['獎學金','/admissions/scholarship/'],['特色招生','/admissions/talent/'],['制服介紹','/admissions/uniform/'],['預約參觀','/visit/']]],['學生・家長','/students/',[['學生常用','/students/'],['新生專區','/freshman/'],['行事曆','/calendar/'],['交通車','/bus/'],['表單下載','/forms/'],['校園安全','/safety/'],['常見問題','/faq/']]]],
 foot:[['網站導覽','/sitemap/'],['隱私權說明','/privacy/'],['聯絡我們','/contact/']],
 links:[['學生・家長專區','/students/'],['教職員專區','/teachers/'],['行事曆','/calendar/'],['獎助學金','/news/?tab=grant'],['圖書館','/library-winter/'],['社團營隊','/club-winter/'],['交通車','/bus/'],['處室分機','/offices/'],['校園安全','/safety/'],['防災演練','/safety-drill/'],['健康中心','/health-check/'],['常見問題','/faq/'],['校園巡禮','/about/campus/'],['校園相簿','/gallery/'],['新生專區','/freshman/'],['課程計畫','/schools/curriculum/']],

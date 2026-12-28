@@ -156,6 +156,10 @@ function hechuan_glyph( string $name ): string {
 
 /** 語言切換：有對應頁就去對應頁，沒有就去另一站的首頁 */
 function hechuan_lang_url(): string {
+	$url = apply_filters( 'hechuan_lang_url', '' );
+	if ( $url ) {
+		return $url;
+	}
 	$other = hechuan_is_en() ? get_home_url( 1, '/' ) : get_home_url( 2, '/' );
 	if ( is_singular() ) {
 		$path = (string) get_post_meta( get_queried_object_id(), '_hk_alt', true );
