@@ -83,3 +83,5 @@ dialog.lb{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;m
 .nf{background:linear-gradient(to bottom right,var(--c-pale) 49.9%,transparent 50%)}.nf-in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:50px;align-items:center;padding:70px 0 100px}.nf-n{font-family:var(--fe);font-size:110px;line-height:1;color:var(--c-accent)}.nf h1{font-size:40px;font-weight:900}.nf p{margin:10px 0 22px}
 /* ───── 網站導覽 ───── */
 .sm{columns:4 260px;column-gap:20px}.sm section{break-inside:avoid;margin-bottom:20px}.sm section{border:1px solid var(--ln);border-top:6px solid var(--c-navy);padding:18px 22px 20px}.sm h2{font-size:21px;font-weight:700}.sm h2 a:hover,.sm li a:hover{color:var(--c-accent-ink);text-decoration:underline}.sm ul{margin-top:10px}.sm li a{display:block;padding:7px 0;border-top:1px solid var(--ln)}
+/* 頁尾地圖（Elementor 的 Google 地圖元件）：載入前先留底色和位置 */
+.gmap{background:#E5E9EC;line-height:0}.gmap .e-con{padding:0}.gmap iframe{display:block;width:100%;max-width:100%;border:0}

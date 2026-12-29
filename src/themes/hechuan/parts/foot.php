@@ -34,7 +34,7 @@ $labels = [ 'phone' => [ '電話', 'Phone' ], 'fax' => [ '傳真', 'Fax' ], 'mai
 			<a class="btn red round" href="<?php echo esc_url( home_url( '/contact/' ) ); ?>"><?php echo esc_html( hechuan_t( 'contact' ) ); ?></a>
 		</div>
 		<div class="foot-map">
-			<img src="<?php echo esc_url( hechuan_uri( 'assets/map.svg' ) ); ?>" width="640" height="336" loading="lazy" alt="<?php echo esc_attr( $en ? 'Map: the school is a three-minute walk from Hechuan metro station, exit 2' : '地圖：學校在禾川捷運站 2 號出口，走路 3 分鐘' ); ?>">
+			<?php hechuan_foot_map(); ?>
 			<p class="foot-c">Copyright © <?php echo esc_html( wp_date( 'Y' ) . ' ' . $name ); ?></p>
 			<p class="foot-n"><?php echo esc_html( get_theme_mod( 'hechuan_note', '' ) ); ?></p>
 			<?php wp_nav_menu( [ 'theme_location' => 'footer', 'container' => false, 'menu_class' => 'foot-nav', 'depth' => 1, 'fallback_cb' => false ] ); ?>

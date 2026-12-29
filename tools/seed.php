@@ -50,6 +50,7 @@ foreach ( [ 'category', 'post_tag', 'hk_dept', 'nav_menu' ] as $tax ) {
 	}
 }
 delete_option( 'hk_albums' );
+wp_delete_post( (int) get_theme_mod( 'hechuan_foot_map', 0 ), true );
 
 // ── 媒體
 $have = [];
@@ -223,6 +224,20 @@ foreach ( $d['pages'] as $p ) {
 	update_post_meta( $id, '_elementor_version', ELEMENTOR_VERSION );
 	update_post_meta( $id, '_elementor_data', wp_slash( wp_json_encode( $out ) ) );
 }
+
+// ── 頁尾地圖：Elementor 範本，裡面只有一個 Google 地圖元件
+$px = fn( int $n ) => [ 'unit' => 'px', 'size' => $n ];
+$no = [ 'unit' => 'px', 'top' => '0', 'right' => '0', 'bottom' => '0', 'left' => '0', 'isLinked' => true ];
+$id = wp_insert_post( [ 'post_type' => 'elementor_library', 'post_status' => 'publish', 'post_title' => $en ? 'Footer map' : '頁尾地圖' ] );
+update_post_meta( $id, '_elementor_edit_mode', 'builder' );
+update_post_meta( $id, '_elementor_template_type', 'container' );
+update_post_meta( $id, '_elementor_version', ELEMENTOR_VERSION );
+update_post_meta( $id, '_elementor_data', wp_slash( wp_json_encode( [ [
+	'id' => 'f00tmap', 'elType' => 'container', 'isInner' => false, 'settings' => [ 'content_width' => 'full', 'padding' => $no ],
+	'elements' => [ [ 'id' => 'f00tgeo', 'elType' => 'widget', 'widgetType' => 'google_maps', 'elements' => [], 'settings' => [ 'address' => $d['map']['q'], 'zoom' => $px( $d['map']['zoom'] ), 'height' => $px( $d['map']['h'][0] ), 'height_tablet' => $px( $d['map']['h'][1] ), 'height_mobile' => $px( $d['map']['h'][2] ) ] ] ],
+] ] ) ) );
+wp_set_object_terms( $id, 'container', 'elementor_library_type' );
+set_theme_mod( 'hechuan_foot_map', $id );
 
 // ── 收件匣的示範來信（人名、信箱都是虛構的）
 $en    = str_contains( home_url( '/' ), '/en' );

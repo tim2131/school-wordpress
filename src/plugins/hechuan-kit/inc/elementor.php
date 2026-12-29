@@ -35,3 +35,8 @@ function hk_editing(): bool {
 
 /** 不載入用不到的 Google 字型 */
 add_filter( 'elementor/frontend/print_google_fonts', '__return_false' );
+
+/** Google 地圖元件：地圖上的文字跟著網站的語言 */
+add_filter( 'elementor/widget/render_content', function ( $html, $widget ) {
+	return 'google_maps' === $widget->get_name() ? str_replace( 'output=embed', 'output=embed&amp;hl=' . ( str_starts_with( get_locale(), 'en' ) ? 'en' : 'zh-TW' ), $html ) : $html;
+}, 10, 2 );

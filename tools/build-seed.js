@@ -11,6 +11,6 @@ const build=([P,C],lang)=>{
  const fix=u=>{u=u.replace(/^\/en\//,'/');const m=u.match(/^\/([a-z0-9-]+)\/$/);return m&&posts.has(m[1])?'/news'+u:u};
  const deep=v=>Array.isArray(v)?v.map(deep):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,k==='url'?fix(x):deep(x)])):typeof v==='string'?v.replace(/(href=")(\/[^"]*)/g,(_,a,b)=>a+'{home}'+fix(b)).replace(/｜(\/[^\n]*)/g,(_,b)=>'｜'+fix(b)):v;
  for(const x of [...C.posts,...C.albums])x.alt=x.alt||back[lang][x.s]||'';
- return{lang,name:P.name,mods:P.mods,menu:P.menu,links:P.links?.map(([t,u])=>[t,fix(u)]),foot:P.foot,cats:P.cats,pages:deep(P.pages),posts:deep(C.posts),albums:C.albums,staff:C.staff,events:C.events}};
+ return{lang,name:P.name,mods:P.mods,map:P.map,menu:P.menu,links:P.links?.map(([t,u])=>[t,fix(u)]),foot:P.foot,cats:P.cats,pages:deep(P.pages),posts:deep(C.posts),albums:C.albums,staff:C.staff,events:C.events}};
 fs.mkdirSync(out,{recursive:true});
 fs.writeFileSync(out+'/zh.json',JSON.stringify(build(Z,'zh')));fs.writeFileSync(out+'/en.json',JSON.stringify(build(E,'en')));

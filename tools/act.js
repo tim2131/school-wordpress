@@ -1,7 +1,7 @@
 // 功能測試：選單、輪播、頁籤、上一頁、載入更多、相簿、影片、表單、行事曆、鍵盤
 const {chromium}=require('playwright');const H=process.argv[2]||'http://localhost',B=/acc(t|ounting)|8082/.test(H),LIFE=B?'/':'/life/',FAQ=B?'/courses/':'/faq/';
 (async()=>{const b=await chromium.launch();let bad=0;const ok=(n,c,x='')=>{if(!c)bad++;console.log(c?'✓':'✗ 失敗',n,c?'':x)};
-for(const [w,h] of [[1440,900],[820,1180],[390,844]])for(const L of ['','/en']){const c=await b.newContext({viewport:{width:w,height:h},hasTouch:w<1000}),p=await c.newPage();const err=[];p.on('pageerror',e=>err.push(e.message));const T=`[${w}${L}] `;
+for(const [w,h] of [[1440,900],[820,1180],[390,844]])for(const L of ['','/en']){const c=await b.newContext({viewport:{width:w,height:h},hasTouch:w<1000}),p=await c.newPage();await c.route(/maps\.google|google\.com\/maps/,r=>r.abort());const err=[];p.on('pageerror',e=>err.push(e.message));const T=`[${w}${L}] `;
  await p.goto(H+L+'/',{waitUntil:'networkidle'});
  // 輪播
  const cur=()=>p.evaluate(()=>[...document.querySelectorAll('.sl-i')].findIndex(x=>x.classList.contains('on')));
@@ -33,6 +33,8 @@ for(const [w,h] of [[1440,900],[820,1180],[390,844]])for(const L of ['','/en']){
  // 表單
  await p.goto(H+L+'/contact/',{waitUntil:'networkidle'});await p.click('form.fm [type=submit]');ok(T+'表單空白會提醒',(await p.$$eval('.fm .er:not([hidden])',x=>x.length))===3);await p.fill('.fm [name=name]','Test');await p.fill('.fm [name=email]','a@b');await p.fill('.fm [name=text]','hello '+w+L);await p.click('form.fm [type=submit]');ok(T+'信箱格式',(await p.$$eval('.fm .er:not([hidden])',x=>x.length))===1);
  await p.fill('.fm [name=email]','test@example.com');await p.click('form.fm [type=submit]');await p.waitForTimeout(1200);const done=await p.$('.fm-ok');ok(T+'表單送出',!!done||/太快|too/i.test(await p.textContent('.fm-s').catch(()=>'')),await p.textContent('.fm-s').catch(()=>''));
+ // 回到最上面：從頁面最下面按，要真的回到最頂端；頁尾地圖要是 Google 地圖
+ await p.goto(H+L+'/',{waitUntil:'load'});await p.evaluate(()=>scrollTo({top:1e6,behavior:'instant'}));await p.waitForTimeout(500);ok(T+'頁尾有地圖',await p.evaluate(()=>/google\.com\/maps/.test(document.querySelector('.site-foot .gmap iframe')?.src||'')));await p.click('.to-top');await p.waitForFunction(()=>scrollY<2,null,{timeout:6000}).catch(()=>{});ok(T+'回到最上面',await p.evaluate(()=>scrollY<2),await p.evaluate(()=>scrollY));
  // 語言切換：去到對應頁
  await p.goto(H+L+'/calendar/');await p.click('.lang >> visible=true').catch(async()=>{await p.click('.burger');await p.waitForTimeout(250);await p.click('.lang >> visible=true')});await p.waitForLoadState();ok(T+'語言切換到同一頁',p.url()===H+(L?'':'/en')+'/calendar/',p.url());
  // 搜尋

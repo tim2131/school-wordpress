@@ -61,6 +61,8 @@
 	addEventListener('scroll', small, { passive: true });
 	small();
 	const top = $('.to-top');
+	// 頁首會黏在畫面上，連到它的錨點只會捲一點點，所以直接捲到 0
+	top?.addEventListener('click', (e) => { e.preventDefault(); scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); $('.logo', head)?.focus({ preventScroll: true }); });
 	const onScroll = () => top?.classList.toggle('on', scrollY > 700);
 	addEventListener('scroll', onScroll, { passive: true });
 	onScroll();

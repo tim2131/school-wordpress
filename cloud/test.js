@@ -2,7 +2,7 @@
 const { chromium } = require('playwright'), fs = require('node:fs'), path = require('node:path');
 const H = process.argv[2] || 'http://localhost:3000', IMG = path.join(__dirname, '../media', process.env.SITE || 'a'), LOCAL = /localhost/.test(H);
 (async () => {
-  const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'zh-TW' }), p = await c.newPage(); let fail = 0; const bad = new Set();
+  const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 1440, height: 900 }, locale: 'zh-TW' }), p = await c.newPage(); await c.route(/maps\.google|google\.com\/maps/, (r) => r.abort()); let fail = 0; const bad = new Set();
   p.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(H)) bad.add(r.status() + ' ' + r.url().slice(0, 160)) }); p.on('pageerror', (e) => bad.add('JS ' + e.message.slice(0, 160)));
   const T = async (n, f) => { const t = Date.now(); try { const v = await f(); console.log('✓', n, ((Date.now() - t) / 1000).toFixed(1) + ' 秒', v ?? '') } catch (e) { fail++; console.log('✗', n, e.message.split('\n')[0], p.url()); await p.screenshot({ path: `fail-${fail}.png` }) } };
   const ok = (x, m) => { if (!x) throw new Error(m) }, see = (q, t) => q.getByText(t).count(); const W = '試用改過的標題 ' + Date.now().toString(36);

@@ -34,7 +34,7 @@ $info  = array_filter( [
 			</div>
 			<div class="ft-m">
 				<ul><?php foreach ( $info as $k => [ $l, $v ] ) : ?><li><?php echo hechuan_icon( $k ); // phpcs:ignore ?><span><?php echo esc_html( $l . ( $en ? ': ' : '：' ) . $v ); ?></span></li><?php endforeach; ?></ul>
-				<img src="<?php echo esc_url( hechuan_uri( 'assets/map.svg' ) ); ?>" width="640" height="420" loading="lazy" alt="<?php echo $en ? 'Campus map: the Management Building is beside the main gate' : '校園地圖：管理大樓在校門口右手邊'; ?>">
+				<?php hechuan_foot_map(); ?>
 			</div>
 		</div>
 		<?php wp_nav_menu( [ 'theme_location' => 'footer', 'container' => 'nav', 'container_aria_label' => $en ? 'Footer' : '頁尾連結', 'menu_class' => 'foot-nav', 'depth' => 1, 'fallback_cb' => false ] ); ?>

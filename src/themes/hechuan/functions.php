@@ -61,6 +61,25 @@ add_action( 'wp_head', function () {
 	}
 }, 2 );
 
+/** 頁尾地圖：Elementor 的 Google 地圖元件。在後台「範本 → 頁尾地圖」改地點、縮放和高度，每一頁一起換 */
+function hechuan_foot_map(): void {
+	$id = (int) get_theme_mod( 'hechuan_foot_map', 0 );
+	if ( ! $id || 'publish' !== get_post_status( $id ) || ! class_exists( '\Elementor\Plugin' ) ) {
+		return;
+	}
+	$front = \Elementor\Plugin::$instance->frontend;
+	$css   = wp_styles()->queue;
+	$js    = wp_scripts()->queue;
+	echo '<div class="gmap">' . $front->get_builder_content_for_display( $id, true ) . '</div>'; // phpcs:ignore
+	// 樣式已經跟著內容印出來（外框寫在 base.css），不用再多抓檔案
+	wp_styles()->queue  = $css;
+	wp_scripts()->queue = $js;
+	// 文章、搜尋、404 不是用 Elementor 排的：不載入它的程式
+	if ( ! is_singular() || ! get_post_meta( get_queried_object_id(), '_elementor_edit_mode', true ) ) {
+		remove_action( 'wp_footer', [ $front, 'wp_footer' ] );
+	}
+}
+
 function hechuan_colors(): array {
 	return apply_filters( 'hechuan_colors', HECHUAN_COLORS );
 }

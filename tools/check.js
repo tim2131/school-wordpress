@@ -9,7 +9,7 @@ while(q.length){const u=q.shift();if(seen.has(u))continue;seen.add(u);const r=aw
 const pages=[...seen].filter(u=>!/\.(pdf|webp|mp4|vtt)$/.test(u)&&!u.includes('hk_ics')).filter(u=>!only||u.includes(only)).concat(only?[]:['/?s='+encodeURIComponent('學校'),'/?s=zzzz','/en/?s=bus','/no-such-page/','/en/no-such-page/']);
 console.log('頁數',pages.length,'壞連結',bad);
 const N=6,jobs=[];for(const w of W)for(const u of pages)jobs.push([w,u]);let n=0;const out={};
-await Promise.all([...Array(N)].map(async()=>{const c=await b.newContext({reducedMotion:'reduce'});const p=await c.newPage();let cur='';p.on('pageerror',e=>{(out['JS '+e.message]??=[]).push(cur)});
+await Promise.all([...Array(N)].map(async()=>{const c=await b.newContext({reducedMotion:'reduce'});await c.route(/maps\.google|google\.com\/maps/,r=>r.abort());const p=await c.newPage();let cur='';p.on('pageerror',e=>{(out['JS '+e.message]??=[]).push(cur)});
  while(jobs.length){const [w,u]=jobs.shift();cur=w+' '+u;await p.setViewportSize({width:w,height:w<768?844:900});await p.goto(host+u,{waitUntil:'load'});await p.evaluate(()=>document.fonts.ready);
  const r=await p.evaluate(en=>{const R=[],vw=document.documentElement.clientWidth;const D=document.documentElement;if(D.scrollWidth>vw+1)R.push('水平捲動 '+D.scrollWidth);
   const vis=e=>{if(!e.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))return false;const dt=e.closest('details:not([open])');if(dt&&!e.closest('summary'))return false;for(let x=e;x&&x!==document;x=x.parentElement){const s=getComputedStyle(x);if(s.visibility==='hidden'||s.display==='none'||+s.opacity===0)return false;if(x.classList.contains('sr')||x.classList.contains('skip')||x.classList.contains('hp'))return false}return true};

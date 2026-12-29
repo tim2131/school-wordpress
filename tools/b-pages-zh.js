@@ -7,7 +7,8 @@ module.exports={
 name:'澄遠大學會計學系',
 menu:[['最新消息','/news/'],['系所簡介','/about/',[['系所簡史','/about/'],['系主任的話','/about/chair/'],['教育目標','/about/goals/'],['職能目標','/about/skills/'],['系所特色','/about/features/'],['生涯規劃','/about/career/'],['系友會計師','/about/alumni/'],['法規查詢','/about/rules/']]],['榮譽榜','/honors/'],['課程資訊','/courses/',[['大學部','/courses/'],['碩士班','/courses/master/'],['碩士在職專班','/courses/emba/'],['課程大綱查詢','/courses/outline/']]],['師資陣容','/faculty/'],['招生專區','/admissions/',[['大學部','/admissions/'],['碩士班','/admissions/master/'],['碩士在職專班','/admissions/emba/']]],['高中生專區','/highschool/'],['徵才實習','/jobs/']],
 foot:[['相片集錦','/gallery/'],['行事曆','/calendar/'],['聯絡我們','/contact/'],['網站導覽','/sitemap/'],['隱私權說明','/privacy/']],
-mods:{hechuan_name_sub:'Department of Accounting, Chengyuan University',hechuan_fax:'(02) 5550-3099',hechuan_phone:'(02) 5550-3201',hechuan_address:'管理大樓 2 樓 206 室',hechuan_hours:'週一到週五 9:00－17:00',hechuan_note:'作品示範網站，學校、人物與內容皆為虛構。',hechuan_units:'people｜大學部｜何欣怡 秘書｜(02) 5550-3201｜ho201@chengyuan.example\ncap｜碩士班｜方柏翰 秘書｜(02) 5550-3202｜fang202@chengyuan.example\ncase｜碩士在職專班｜羅雅筑 秘書｜(02) 5550-3203｜lo203@chengyuan.example'},
+map:{q:'臺北植物園',zoom:15,h:[432,400,260]},
+mods:{hechuan_name_sub:'Department of Accounting, Chengyuan University',hechuan_fax:'(02) 5550-3099',hechuan_phone:'(02) 5550-3201',hechuan_address:'管理大樓 2 樓 206 室',hechuan_hours:'週一到週五 9:00－17:00',hechuan_note:'示範網站：內容皆為虛構，地圖位置僅供展示。',hechuan_units:'people｜大學部｜何欣怡 秘書｜(02) 5550-3201｜ho201@chengyuan.example\ncap｜碩士班｜方柏翰 秘書｜(02) 5550-3202｜fang202@chengyuan.example\ncase｜碩士在職專班｜羅雅筑 秘書｜(02) 5550-3203｜lo203@chengyuan.example'},
 cats:[['general','一般公告','/news/',1],['admission','招生公告','/news/',1],['grant','獎助學金','/news/',1],['academic','學術活動','/news/',1],['freshman','新生專區','/news/',1],['honor','榮譽榜','/honors/',0],['job','徵才實習','/jobs/',0],['album','相片集錦','/gallery/',0]],
 pages:[
 {s:'home',t:'首頁',front:1,alt:'/',e:[
@@ -43,6 +44,6 @@ pages:[
 {s:'gallery',t:'相片集錦',alt:'/gallery/',e:[W('gallery',{count:12,pager:'yes'})]},
 {s:'calendar',t:'行事曆',alt:'/calendar/',e:[W('calendar',{google:''})]},
 {s:'contact',t:'聯絡我們',alt:'/contact/',e:[W('form',{topics:'大學部招生\n碩士班招生\n在職專班\n徵才與實習\n網站問題\n其他',date:'',thanks:'收到了，我們會在兩個工作天內回覆。'})]},
-{s:'privacy',t:'隱私權說明',e:[W('text',{text:'<p>這是作品示範網站。你在表單填的內容只存在這個網站的後台，不會交給其他人，也不會拿來寄廣告。</p><h2>我們會收集什麼</h2><p>只有你在表單裡填的姓名、電子信箱和訊息。</p><h2>保留多久</h2><p>回覆後三個月刪除。想提早刪除，寫信告訴我們就可以。</p>'})]},
+{s:'privacy',t:'隱私權說明',e:[W('text',{text:'<p>這是作品示範網站。你在表單填的內容只存在這個網站的後台，不會交給其他人，也不會拿來寄廣告。</p><h2>我們會收集什麼</h2><p>只有你在表單裡填的姓名、電子信箱和訊息。</p><h2>保留多久</h2><p>回覆後三個月刪除。想提早刪除，寫信告訴我們就可以。</p><h2>頁尾的地圖</h2><p>地圖由 Google 提供，捲到頁尾才會載入，使用時適用 Google 的隱私權政策。</p>'})]},
 {s:'sitemap',t:'網站導覽',e:[W('sitemap')]},
 ]};
