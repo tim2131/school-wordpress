@@ -3,7 +3,7 @@
 class HK_News extends HK_Widget {
 	protected string $id_ = 'news'; protected string $name_ = '分類公告'; protected string $icon_ = 'eicon-tabs';
 	/** 大方塊頁籤沒有另外選圖示時，依分類自動配 */
-	private const ICONS = [ 'notice' => 'horn', 'office' => 'office', 'honor' => 'medal', 'result' => 'cap', 'grant' => 'coin', '@calendar' => 'calendar' ];
+	private const ICONS = [ 'notice' => 'horn', 'office' => 'office', 'gazette' => 'paper', 'honor' => 'medal', 'result' => 'cap', 'grant' => 'coin', '@calendar' => 'calendar' ];
 	protected function fields(): void {
 		$this->items( 'tabs', '頁籤', function ( $r ) {
 			$this->text( 'label', '頁籤文字', '', $r );
