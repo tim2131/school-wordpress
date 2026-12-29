@@ -176,6 +176,10 @@ const HECHUAN_GLYPHS = [
 	'play'     => [ '影片', '<path d="M8 8h32a6 6 0 0 1 6 6v20a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6z"/><path d="M19 15l14 9-14 9z" fill="var(--gl,#fff)"/>' ],
 	'people'   => [ '學生', '<circle cx="24" cy="15" r="8"/><path d="M9 43c0-11 7-16 15-16s15 5 15 16z"/><circle cx="8" cy="20" r="5.500"/><circle cx="40" cy="20" r="5.500"/><path d="M0 40c0-8 4-11 8-11M48 40c0-8-4-11-8-11" />' ],
 	'cap'      => [ '學位帽', '<path d="M24 7 2 17l22 10 22-10z"/><path d="M10 24v10c0 4 28 4 28 0V24l-14 6.500z"/><path d="M43 19v14" stroke="currentColor" stroke-width="3"/>' ],
+	'horn'     => [ '公告喇叭', '<path d="M4 18h9L36 6v34L13 29H4z"/><path d="M10 29h8l3 13h-7z"/><path d="M41 17a8 8 0 0 1 0 12" stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"/>' ],
+	'office'   => [ '處室大樓', '<path d="M7 5h22v38H7zM32 18h10v25H32z"/><path d="M12 11h4.500v4.500H12zM19.500 11H24v4.500h-4.500zM12 19.500h4.500V24H12zM19.500 19.500H24V24h-4.500zM15 31h6v12h-6zM35 24h4v4h-4zM35 32h4v4h-4z" fill="var(--gl,#fff)"/>' ],
+	'medal'    => [ '獎牌', '<path d="M11 3h9l4 9 4-9h9l-8 17H19z"/><circle cx="24" cy="31" r="14"/><path d="M24 22.500l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z" fill="var(--gl,#fff)"/>' ],
+	'coin'     => [ '獎學金', '<path d="M9 4h30v24H9z"/><path d="M15 11h18M15 18h11" stroke="var(--gl,#fff)" stroke-width="3" stroke-linecap="round"/><circle cx="33" cy="32" r="13" stroke="var(--gl,#fff)" stroke-width="3"/><path d="M33 25v14M28 29h10M28 34.500h10" stroke="var(--gl,#fff)" stroke-width="2.600" stroke-linecap="round"/>' ],
 	'case'     => [ '公事包', '<path d="M17 12V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4h11a3 3 0 0 1 3 3v24a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V15a3 3 0 0 1 3-3zm4 0h6V9h-6z"/><path d="M3 26h17v4h8v-4h17" stroke="var(--gl,#fff)" stroke-width="2.600" fill="none"/>' ],
 ];
 

@@ -139,6 +139,13 @@ function hk_row( int $id ): string {
 	return '<article class="rw">' . hk_post_bits( $id ) . '</article>';
 }
 
+/** 首頁的簡短公告：左邊大日期、右邊標題和截止日 */
+function hk_brief( int $id ): string {
+	$ts  = get_post_timestamp( $id );
+	$due = hk_due( $id );
+	return '<article class="rw bf"><time class="bf-d" datetime="' . esc_attr( wp_date( 'Y-m-d', $ts ) ) . '"><span class="sr">' . esc_html( hk_date( $id ) ) . '</span><b aria-hidden="true">' . esc_html( wp_date( 'd', $ts ) ) . '</b><i aria-hidden="true">' . esc_html( wp_date( hk_is_en() ? 'M Y' : 'Y.m', $ts ) ) . '</i></time><div class="bf-b"><h3 class="p-h"><a class="cover" href="' . esc_url( get_permalink( $id ) ) . '">' . hk_keep( get_the_title( $id ) ) . '</a></h3>' . $due . '</div>' . hk_svg( 'more' ) . '</article>';
+}
+
 /** 分頁列 */
 function hk_pager( int $cur, int $max, callable $url ): string {
 	if ( $max < 2 ) {
