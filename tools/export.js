@@ -14,7 +14,7 @@ const where = (u) => {
   const x = new URL(ent(u), HOST), p = x.pathname.replace(/^\/en\/(wp-content|wp-includes)\//, '/$1/');
   if (/\/search\/$/.test(p)) return { page: 1, done: 1, to: p };
   if (x.searchParams.has('hk_ics')) { const v = x.searchParams.get('hk_ics'); return { ics: 1, to: p + (v === '1' ? 'calendar.ics' : `event-${v}.ics`), get: p + x.search } }
-  if (ASSET.test(p)) return { asset: 1, to: p, get: p + x.search };
+  if (ASSET.test(p)) return { asset: 1, to: p, get: p + x.search, ver: x.search }; // 版本號留著：內容有改，瀏覽器才會重抓
   if (/^\/(en\/)?(wp-json|wp-login|wp-admin|xmlrpc|feed|comments|wp-includes)/.test(p) || x.searchParams.has('s') || x.searchParams.has('p')) return null;
   const q = Q.filter((k) => x.searchParams.get(k)).map((k) => `${k}-${x.searchParams.get(k)}`).join('_');
   const s = Q.filter((k) => x.searchParams.get(k)).map((k) => `${k}=${encodeURIComponent(x.searchParams.get(k))}`).join('&');
@@ -27,7 +27,7 @@ const swap = (t, from) => t
     const tail = /[,;]$/.exec(m)?.[0] === ',' ? ',' : '', w = where(tail ? m.slice(0, -1) : m);
     if (!w) return PUB + m.slice(HOST.length);
     if (w.page) { if (!w.done && !pages.has(w.to)) pages.set(w.to, { get: w.get, from }) } else assets.add(w.ics ? 'ICS ' + w.get + ' ' + w.to : w.get);
-    return PUB + w.to + (w.hash || '') + tail;
+    return PUB + w.to + (w.ver || '') + (w.hash || '') + tail;
   })
   .replaceAll(HOST.replaceAll('/', '\\/'), PUB.replaceAll('/', '\\/')).replaceAll(PUB.replaceAll('/', '\\/') + '\\/en\\/wp-', PUB.replaceAll('/', '\\/') + '\\/wp-');
 const clean = (h) => h

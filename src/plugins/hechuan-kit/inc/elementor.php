@@ -24,9 +24,9 @@ add_action( 'elementor/widgets/register', function ( $manager ) {
 
 /** 編輯器預覽：相簿可以直接拖拉 */
 add_action( 'elementor/preview/enqueue_scripts', function () {
-	wp_enqueue_script( 'hk-editor', HK_URL . 'assets/editor.js', [], (string) filemtime( HK_DIR . 'assets/editor.js' ), true );
+	wp_enqueue_script( 'hk-editor', HK_URL . 'assets/editor.js', [], substr( md5_file( HK_DIR . 'assets/editor.js' ), 0, 8 ), true );
 	wp_localize_script( 'hk-editor', 'HKE', [ 'url' => rest_url( 'hk/v1/albums' ), 'nonce' => wp_create_nonce( 'wp_rest' ), 'drag' => '拖拉排序', 'pin' => '置頂', 'unpin' => '取消置頂', 'saved' => '順序已儲存', 'fail' => '沒有存成功，請重新整理再試' ] );
-	wp_enqueue_style( 'hk-editor', HK_URL . 'assets/editor.css', [], (string) filemtime( HK_DIR . 'assets/editor.css' ) );
+	wp_enqueue_style( 'hk-editor', HK_URL . 'assets/editor.css', [], substr( md5_file( HK_DIR . 'assets/editor.css' ), 0, 8 ) );
 } );
 
 function hk_editing(): bool {

@@ -98,10 +98,10 @@ add_action( 'wp_dashboard_setup', function () {
 } );
 
 add_action( 'admin_enqueue_scripts', function () {
-	wp_enqueue_style( 'hk-admin', HK_URL . 'assets/admin.css', [], (string) filemtime( HK_DIR . 'assets/admin.css' ) );
+	wp_enqueue_style( 'hk-admin', HK_URL . 'assets/admin.css', [], substr( md5_file( HK_DIR . 'assets/admin.css' ), 0, 8 ) );
 	$s = get_current_screen();
 	if ( $s && 'posts_page_hk-albums' === $s->id ) {
-		wp_enqueue_script( 'hk-albums', HK_URL . 'assets/albums-admin.js', [], (string) filemtime( HK_DIR . 'assets/albums-admin.js' ), true );
+		wp_enqueue_script( 'hk-albums', HK_URL . 'assets/albums-admin.js', [], substr( md5_file( HK_DIR . 'assets/albums-admin.js' ), 0, 8 ), true );
 	}
 } );
 

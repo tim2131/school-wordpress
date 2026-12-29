@@ -11,7 +11,7 @@
 編輯在後台打了這裡沒有的字，會自動改用 fonts-more.css 的完整字型分段，不會缺字。
 改了示範內容之後重跑一次，再重新發布。
 """
-import collections, glob, json, os, re, subprocess, sys
+import hashlib, collections, glob, json, os, re, subprocess, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -60,6 +60,7 @@ for seed, theme, used in (('a', 'hechuan', ['src/themes/hechuan']), ('b', 'cheng
     css = '/* 由 tools/fonts.py 產生，不要手動改 */\n'
     for name, family, chars in (('tc-2', 'Noto Sans TC Variable', every - first), ('tc-1', 'Noto Sans TC Variable', first), ('tc-en', 'TC EN', cjk(en) | set('繁體中文，。、「」'))):
         u, size = subset(chars, f'{out}/fonts/{name}.woff2')
-        css += f'@font-face{{font-family:"{family}";src:url(fonts/{name}.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:{u}}}\n'
+        ver = hashlib.md5(open(f'{out}/fonts/{name}.woff2', 'rb').read()).hexdigest()[:8]  # 字型有重做，網址就跟著換
+        css += f'@font-face{{font-family:"{family}";src:url(fonts/{name}.woff2?v={ver}) format("woff2");font-weight:100 900;font-display:swap;unicode-range:{u}}}\n'
         print(theme, name, len(chars), '字', round(size / 1024), 'KB')
     open(f'{out}/fonts-site.css', 'w', encoding='utf8').write(css)
