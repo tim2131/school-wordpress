@@ -200,6 +200,7 @@
 				$('[data-tabs]', el)?.center?.(true);
 			}
 			if (push) history.pushState({ hk: id }, '', url);
+			el.dataset.at = url;
 			boot(el);
 		} catch (e) {
 			if (my !== turn) return;
@@ -357,7 +358,33 @@
 	/* ── Google 日曆：捲到附近才載入 ── */
 	const lazy = new IntersectionObserver((l) => l.forEach((x) => { if (x.isIntersecting) { x.target.src = x.target.dataset.src; lazy.unobserve(x.target); } }), { rootMargin: '400px' });
 
+	/* ── 日期：靜態頁是某一天匯出的，打開時用今天的日期重算「已截止」、月曆和年份 ── */
+	const now = new Date(), two = (n) => String(n).padStart(2, '0');
+	const ymd = (d) => `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+	const today = ymd(now), thisMon = today.slice(0, 7);
+	const dates = (r) => {
+		$$('.due[data-due]', r).forEach((x) => {
+			const over = x.dataset.due < today;
+			x.classList.toggle('off', over);
+			x.classList.toggle('soon', !over && x.dataset.due <= ymd(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7)));
+			if (over) { x.textContent = en ? 'Closed' : '已截止'; x.removeAttribute('data-due'); }
+		});
+		$$('.foot-c, .ft-end p', r).forEach((x) => { if (/© 20\d\d/.test(x.textContent)) x.textContent = x.textContent.replace(/© 20\d\d/, `© ${now.getFullYear()}`); });
+		$$('.cal[data-mon]', r).forEach((c) => {
+			$$('.cal-g .now', c).forEach((x) => { x.classList.remove('now'); x.removeAttribute('aria-current'); });
+			if (c.dataset.mon === thisMon) {
+				const td = $$('.cal-g .n', c)[now.getDate() - 1]?.parentElement;
+				td?.classList.add('now');
+				td?.setAttribute('aria-current', 'date');
+			}
+			// 匯出時是上個月的月曆就換成這個月。自己翻到的月份不動
+			const el = c.closest('[data-hk]'), to = thisMon < c.dataset.max ? thisMon : c.dataset.max, a = $('.cal-h a.cb', c);
+			if (!window.HK_STATIC || !el || !a || /mon[-=]/.test(el.dataset.at || location.href)) return;
+			if (c.dataset.mon < to) swap(el.dataset.hk, a.href.replace(/mon([-=])\d{4}-\d\d/, `mon$1${to}`), { push: false });
+		});
+	};
 	const boot = (r = document) => {
+		dates(r);
 		$$('.sl', r).forEach(slider);
 		$$('[data-tabs]', r).forEach(tabs);
 		$$('[data-rail]', r).forEach(rail);

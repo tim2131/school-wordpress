@@ -102,6 +102,12 @@ node act.js http://localhost:8081      # 桌機、平板、手機 × 中英文�
 
 改了示範內容之後，在 `tools/` 執行 `node build-seed.js pages-zh.js content-zh.js pages-en.js content-en.js ../media/seed-a`（會計系是 `b-` 開頭的四個檔案、`../media/seed-b`），再 `docker compose down -v && docker compose up`。
 
+### 日期不會過期
+
+- 文章照日期上架：`tools/content-*.js` 可以先寫好之後的文章，WordPress 後台會顯示「已排程」。`.github/workflows/refresh.yml` 每天看一次，到日期才重新建置（`node tools/due.js`）。
+- 靜態頁打開時用今天的日期重算：月曆翻到這個月、標出今天，過了截止日顯示「已截止」，頁尾年份跟著換（`main.js` 的「日期」那一段）。
+- 首頁輪播和各頁的時程只寫「1 月上旬」這種每年都適用的說法，確切日期寫在文章和行事曆。
+
 每次推上 GitHub，會自動用 Docker 從頭安裝、檢查，再把匯出的展示版發布到 GitHub Pages。
 
 ## 授權

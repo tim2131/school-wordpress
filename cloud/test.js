@@ -9,6 +9,11 @@ const H = process.argv[2] || 'http://localhost:3000', IMG = path.join(__dirname,
   const editor = async (u) => { await p.goto(u); await p.waitForFunction(() => window.elementor && elementor.documents?.getCurrent?.() && document.querySelector('#elementor-preview-iframe')?.contentDocument?.querySelector('.elementor-element'), null, { timeout: 90000 }); await p.waitForTimeout(1500) };
   let front;
   await T('一般瀏覽是靜態頁', async () => { const r = await p.goto(H + '/'); ok(r.ok(), r.status()); ok(!(await p.locator('#wpadminbar').count()), '不該有管理列'); return await p.title() });
+  await T('日期會照今天更新：月曆翻到這個月、過期的變已截止', async () => {
+    const c2 = await b.newContext({ locale: 'zh-TW', timezoneId: 'Asia/Taipei' }), q = await c2.newPage(); await q.clock.setFixedTime(new Date('2027-04-20T10:00:00+08:00'));
+    for (const [u, mon] of [['/calendar/', '4 月'], ['/en/calendar/', 'April']]) { await q.goto(H + u); await q.waitForFunction((m) => document.querySelector('.cal h3')?.textContent.includes(m), mon, { timeout: 15000 }); ok((await q.locator('.cal-g .now .n').textContent()) === '20', '今天沒有標出來') }
+    await q.goto(H + '/news/?tab=grant'); ok(!(await q.locator('.due:not(.off)').evaluateAll((a) => a.filter((x) => x.dataset.due < '2027-04-20').length)), '還有過期的截止日'); ok(/© 2027/.test(await q.locator('footer').last().textContent()), '年份沒有更新'); await c2.close();
+  });
   await T('找不到的網址給 404', async () => { const r = await c.request.get(H + '/no-such-page/'); ok(r.status() === 404, r.status()) });
   await T('內部檔案拿不到', async () => { for (const u of ['/data/secret', '/data/base.sqlite', '/wp/hk-build.php', '/wp/wp-config.php', '/wp-config.php', '/lib/store.js', '/hk-build.php']) { const r = await c.request.get(H + u), t = await r.text(); ok(r.status() >= 400 || !/define\(|SQLite format|require\(/.test(t), u + ' ' + r.status()); ok(!/^[0-9a-f]{64}$/.test(t.trim()), u) } });
   await T('一鍵進後台', async () => { await p.goto(H + '/demo'); await p.waitForSelector('#wpadminbar'); ok(/wp-admin/.test(p.url()), p.url()) });

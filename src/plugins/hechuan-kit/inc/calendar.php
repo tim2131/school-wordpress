@@ -44,7 +44,7 @@ function hk_month( string $ym, callable $url, bool $grid = true ): string {
 		? '<a class="cb" rel="nofollow" href="' . esc_url( $url( $to ) ) . '" aria-label="' . esc_attr( hk_t( $label ) ) . '">' . hk_svg( $icon ) . '</a>'
 		: '<span class="cb off" aria-hidden="true">' . hk_svg( $icon ) . '</span>';
 	$name  = $en ? gmdate( 'F Y', $first ) : gmdate( 'Y', $first ) . ' 年 ' . gmdate( 'n', $first ) . ' 月';
-	$h     = '<div class="cal"><div class="cal-h">' . $btn( $prev, 'pmonth', 'left', $prev >= $min ) . '<h3 aria-live="polite">' . esc_html( $name ) . '</h3>' . $btn( $next, 'nmonth', 'right', $next <= $max ) . '<ul class="cal-k">';
+	$h     = '<div class="cal" data-mon="' . esc_attr( $ym ) . '" data-max="' . esc_attr( $max ) . '"><div class="cal-h">' . $btn( $prev, 'pmonth', 'left', $prev >= $min ) . '<h3 aria-live="polite">' . esc_html( $name ) . '</h3>' . $btn( $next, 'nmonth', 'right', $next <= $max ) . '<ul class="cal-k">';
 	foreach ( HK_KINDS as $k => $n ) {
 		$h .= '<li class="k-' . $k . '">' . esc_html( $n[ $en ? 1 : 0 ] ) . '</li>';
 	}

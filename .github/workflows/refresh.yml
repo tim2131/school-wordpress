@@ -1,0 +1,19 @@
+# 文章照日期上架：每天下午看一次，有到日期的文章才更新 cloud/refresh.txt，Vercel 收到就會重新建置兩個網站
+name: 照日期上架文章
+on:
+  schedule: [{ cron: '30 8 * * *' }] # 台灣時間 16:30，文章都排在當天下午四點前
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: node tools/due.js
+      - name: 有更新才送出
+        run: |
+          git add cloud/refresh.txt
+          git diff --cached --quiet && exit 0
+          git -c user.name=tim2131 -c user.email=tim2131@users.noreply.github.com commit -q -m "上架今天的文章"
+          git push -q
