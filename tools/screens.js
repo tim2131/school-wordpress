@@ -66,6 +66,7 @@ const probe = (stage) => {
 		let by = null
 		for (const [x, y] of pts) if ((by = hitTest(el, x, y))) break
 		if (!by) continue
+		if (!t && q.height > 90) { const r = by.getBoundingClientRect(), ix = Math.min(r.right, q.right) - Math.max(r.left, q.left), iy = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top); if (ix * iy < 0.4 * q.width * q.height) continue } // 大張圖片的一角
 		const out0 = (n) => big && !big.contains(n) ? n : null // 裡面那塊在捲的時候，外面的東西等於固定
 		const fe = fixedOf(el) ?? out0(el), fb = fixedOf(by) ?? out0(by)
 		if (fb && !fe) {
