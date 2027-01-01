@@ -5,7 +5,7 @@ const {chromium}=require('playwright');const host=process.argv[2]||'http://local
 while(q.length){const u=q.shift();if(seen.has(u))continue;seen.add(u);const r=await p0.goto(host+u,{waitUntil:'domcontentloaded'});if(r.status()>=400){bad.push(u+' '+r.status());continue}
  const ls=await p0.evaluate(()=>[...document.querySelectorAll('a[href]')].map(a=>a.href).concat([...document.querySelectorAll('[data-video],[data-vtt]')].flatMap(x=>[x.dataset.video,x.dataset.vtt])));
  for(const l of ls){if(!l||!l.startsWith(host))continue;const x=l.slice(host.length).split('#')[0];if(/\.(pdf|webp|mp4|vtt)$/.test(x)||x.includes('hk_ics')){if(!seen.has(x)){seen.add(x);const s=await p0.request.get(host+x);if(s.status()>=400)bad.push(x+' '+s.status()+' ← '+u)}continue}
-  const m=x.match(/[?&]m=(\d{4}-\d\d)/);if(m&&(m[1]<'2026-11'||m[1]>'2027-04'))continue;if(!seen.has(x))q.push(x)}}
+  const m=x.match(/[?&]m=(\d{4}-\d\d)/);if(m&&(m[1]<'2026-11'||m[1]>'2027-08'))continue;if(!seen.has(x))q.push(x)}}
 const pages=[...seen].filter(u=>!/\.(pdf|webp|mp4|vtt)$/.test(u)&&!u.includes('hk_ics')).filter(u=>!only||u.includes(only)).concat(only?[]:['/?s='+encodeURIComponent('學校'),'/?s=zzzz','/en/?s=bus','/no-such-page/','/en/no-such-page/']);
 console.log('頁數',pages.length,'壞連結',bad);
 const N=6,jobs=[];for(const w of W)for(const u of pages)jobs.push([w,u]);let n=0;const out={};
