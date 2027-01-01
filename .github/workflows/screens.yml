@@ -1,4 +1,4 @@
-# 每一頁、每種寬高都看一次有沒有東西被蓋住；截圖和結果放到 shots-a、shots-b 分支
+# 每一頁、每種寬高都看一次有沒有東西被蓋住；截圖和結果放到 shots-a、shots-b 分支（高中頁數多，分成三份同時跑）
 name: 畫面檢查與截圖
 on:
   push:
@@ -11,11 +11,16 @@ jobs:
   screens:
     name: ${{ matrix.name }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 100
     strategy:
       fail-fast: false
-      matrix: { include: [{ site: a, name: 高中 }, { site: b, name: 會計系 }] }
-    env: { SITE: '${{ matrix.site }}', HK_HOST: 'localhost:3000', HK_SCHEME: http, HK_STORE_DIR: /tmp/hk-store }
+      matrix:
+        include:
+          - { site: a, name: 高中 1, shard: 1/3, branch: shots-a }
+          - { site: a, name: 高中 2, shard: 2/3, branch: shots-a2 }
+          - { site: a, name: 高中 3, shard: 3/3, branch: shots-a3 }
+          - { site: b, name: 會計系, shard: 1/1, branch: shots-b }
+    env: { SITE: '${{ matrix.site }}', SHARD: '${{ matrix.shard }}', BRANCH: '${{ matrix.branch }}', HK_HOST: 'localhost:3000', HK_SCHEME: http, HK_STORE_DIR: /tmp/hk-store }
     defaults: { run: { working-directory: cloud } }
     steps:
       - uses: actions/checkout@v5
@@ -29,6 +34,7 @@ jobs:
           nohup node local.js > server.log 2>&1 &
           for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3000/ && exit 0; sleep 1; done; exit 1
       - name: 看每一頁
+        timeout-minutes: 80
         run: |
           sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
           npm i --no-save --silent playwright && npx playwright install --with-deps chromium > /dev/null
@@ -36,6 +42,6 @@ jobs:
       - name: 放到 shots 分支
         if: always()
         run: |
-          cd ../shots; git init -q -b shots-$SITE; git add -A
+          cd ../shots; git init -q -b $BRANCH; git add -A
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "畫面檢查結果與截圖"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" shots-$SITE
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" $BRANCH

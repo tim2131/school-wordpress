@@ -94,11 +94,12 @@ const probe = (stage) => {
 
 const crawl = async (page) => {
 	const seen = new Set(), todo = ['/', '/en/'];
-	let posts = 0;
+	let posts = 0, months = 0;
 	while (todo.length) {
 		const u = todo.shift();
 		if (seen.has(u)) continue;
 		if (/\/news\/[^/]+\//.test(u) && ++posts > 6) continue; // 文章版面都一樣，看幾篇就好
+		if (/\d{4}-\d{2}(\/|$)/.test(u) && ++months > 3) continue; // 行事曆可以一直往後翻，看三個月就好
 		const r = await page.goto(HOST + u, { waitUntil: 'domcontentloaded' });
 		if (r.status() >= 400) continue;
 		seen.add(u);
@@ -126,6 +127,9 @@ const look = async (page) => {
 	fs.mkdirSync(OUT, { recursive: true });
 	const b = await chromium.launch(), p0 = await b.newPage(), pages = await crawl(p0), bad = new Map(), jobs = [];
 	for (const s of SIZES) for (const u of pages) jobs.push([s, u]);
+	// 分成好幾台同時跑：SHARD=第幾份/共幾份
+	const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number);
+	const mine = jobs.filter((_, i) => i % parts === part - 1); jobs.length = 0; jobs.push(...mine);
 	console.log('頁數', pages.length, '畫面', jobs.length);
 	await Promise.all([1, 2, 3, 4].map(async () => {
 		const c = await b.newContext({ reducedMotion: 'reduce', locale: 'zh-TW', timezoneId: 'Asia/Taipei' });
@@ -143,6 +147,7 @@ const look = async (page) => {
 	fs.writeFileSync(`${OUT}/report.txt`, [`${pages.length} 頁 × ${SIZES.length} 種畫面，${bad.size} 種重疊`, ...report, ''].join('\n'));
 	console.log(fs.readFileSync(`${OUT}/report.txt`, 'utf8'));
 
+	if (part > 1) { await b.close(); process.exit(bad.size ? 1 : 0); }
 	// 截圖：電腦 1440×900、手機 390×844，兩倍解析度
 	const names = { '/': 'home', '/en/': 'home-en' };
 	for (const [k, w, h, mobile] of [['d', 1440, 900, false], ['p', 390, 844, true]]) {
