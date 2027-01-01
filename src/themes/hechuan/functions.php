@@ -54,6 +54,7 @@ add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'hechuan', hechuan_uri( 'assets/skin.css' ), [ 'hechuan-base' ], hechuan_ver( hechuan_file( 'assets/skin.css' ) ) );
 	wp_add_inline_style( 'hechuan', hechuan_color_css() );
 	wp_enqueue_script( 'hechuan', HECHUAN_URI . '/assets/main.js', [], hechuan_ver( HECHUAN_DIR . '/assets/main.js' ), [ 'strategy' => 'defer', 'in_footer' => true ] );
+	wp_enqueue_script( 'hechuan-room', HECHUAN_URI . '/assets/make-room.js', [ 'hechuan' ], hechuan_ver( HECHUAN_DIR . '/assets/make-room.js' ), [ 'strategy' => 'defer', 'in_footer' => true ] ); // 回到頂端不壓到內容
 }, 20 );
 
 add_filter( 'style_loader_tag', fn( $tag, $handle ) => 'hechuan-fonts-more' === $handle ? str_replace( "media='all'", "media='print' onload=\"this.media='all'\"", $tag ) : $tag, 10, 2 );
