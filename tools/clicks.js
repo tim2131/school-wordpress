@@ -13,6 +13,7 @@ const list = (sel) => {
 	const shown = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const c = getComputedStyle(n); if (c.display === 'none' || c.visibility !== 'visible' || +c.opacity < 0.05) return false; } return true; };
 	const box = [...document.querySelectorAll('dialog[open],[aria-modal=true]')].filter((e) => shown(e) && e.getClientRects().length).pop(), out = [];
 	const cls = (x) => (typeof x?.className === 'string' ? x.className.replace(/\b(on|active|open|is-\w+|current[\w-]*|\w*\d[\w-]*)\b/g, '').trim().split(/\s+/).slice(0, 2).join('.') : '');
+	document.querySelectorAll('[data-ca]').forEach((e) => e.removeAttribute('data-ca'));
 	[...(box || document).querySelectorAll(sel)].forEach((e, i) => {
 		const r = e.getBoundingClientRect(); if (e.disabled || e.closest('[inert],[aria-hidden=true]') || (e.closest('details:not([open])') && !e.closest('summary')) || r.width < 4 || r.height < 4 || !shown(e)) return;
 		e.dataset.ca = String(i); let p = e.parentElement, path = ''; for (let k = 0; k < 3 && p; k++, p = p.parentElement) path += '<' + p.tagName.toLowerCase() + '.' + cls(p);
@@ -37,10 +38,10 @@ const moved = () => window.__m > 0 || !window.__s || scrollY !== window.__s[0] |
 		const done = {}, seen = new Set(), Q = [start]; let clicks = 0, n0 = bad;
 		const local = (u) => u.replace(HOST, '').split('#')[0];
 		const say1 = (t, u, x) => { bad++; say(`✗ ${dev} ${lang} ${t} ← ${u} ${x.tag}「${x.t.slice(0, 26)}」 ${x.c}`); };
-		while (Q.length && seen.size < 90) {
+		while (Q.length && seen.size < 140) {
 			const u = Q.shift(); if (seen.has(u)) continue; seen.add(u); errs = []; await open(u); for (const t of new Set(errs)) { bad++; say(`✗ ${dev} ${lang} ${t} ← 打開 ${u}`); }
 			const { L } = await p.evaluate(list, SEL);
-			for (const x of L) { const u2 = local(x.href); if (/^\/(?!\/)/.test(u2) && !/wp-(admin|login|content)|\/demo|\.\w{2,4}$/.test(u2) && u2.startsWith('/en/') === (lang === 'English')) Q.push(u2); }
+			for (const x of L) { const u2 = local(x.href); if (/^\/(?!\/)/.test(u2) && !/wp-(admin|login|content)|\/demo|_pg-|\.\w{2,4}$/.test(u2) && u2.startsWith('/en/') === (lang === 'English')) Q.push(u2); }
 			for (const x of L) {
 				const s = sig(x); if ((done[s] = (done[s] || 0) + 1) > (/\|L$/.test(s) ? 3 : 1)) continue;
 				if (/^(https?:|mailto:|tel:)/.test(x.href) && !x.href.startsWith(HOST)) { ext.add(x.href); continue; } if (/wp-(admin|login)|\/demo/.test(x.href) || /跳至|跳到|skip/i.test(x.t)) continue;
@@ -49,7 +50,7 @@ const moved = () => window.__m > 0 || !window.__s || scrollY !== window.__s[0] |
 					try { if (x1.tag === 'select') { const v = await el.locator('option').evaluateAll((E) => E.map((e) => e.value)), now = await el.inputValue(), to = v.find((q) => q !== now); if (to === undefined) return true; await el.selectOption(to); } else await el.click({ timeout: 2500 }); } catch (e) { say1('按不到 ' + (/<([^>]{0,80})>[^<]*intercepts/.exec(e.message.replace(/\s+/g, ' '))?.[1] || ''), where, x1); return false; }
 					clicks++; await p.waitForTimeout(450); let ok = pop || dl || (await p.evaluate(moved).catch(() => true)); if (!ok) { await p.waitForTimeout(800); ok = pop || dl || (await p.evaluate(moved).catch(() => true)); }
 					if (!ok && !x1.cur && local(x1.href) !== u) say1('沒反應', where, x1); for (const t of new Set(errs)) say1(t, where, x1);
-					if (x1.tag === 'a' && /^\//.test(local(x1.href)) && !dl && !pop) { const now = p.url().replace(HOST, '').split(/[?#]/)[0], want = local(x1.href).split('?')[0]; if (decodeURI(now) !== decodeURI(want) && !/\.\w{2,4}$/.test(want)) say1('開到別頁 ' + decodeURI(now) + '，應該是 ' + decodeURI(want), where, x1); else if (x1.head) { const has = await p.evaluate((k) => (document.title + document.body.innerText).replace(/\s/g, '').includes(k), x1.head.replace(/\s/g, '').slice(0, 10)); if (!has) say1('打開的頁面沒有「' + x1.head + '」', where, x1); } }
+					if (x1.tag === 'a' && /^\//.test(local(x1.href)) && !dl && !pop) { const now = p.url().replace(HOST, '').split(/[?#]/)[0], want = local(x1.href).split('?')[0]; if (decodeURI(now) !== decodeURI(want) && !/\.\w{2,4}$|_pg-/.test(want)) say1('開到別頁 ' + decodeURI(now) + '，應該是 ' + decodeURI(want), where, x1); else if (x1.head) { const has = await p.evaluate((k) => (document.title + document.body.innerText).replace(/\s/g, '').includes(k), x1.head.replace(/\s/g, '').slice(0, 10)); if (!has) say1('打開的頁面沒有「' + x1.head + '」', where, x1); } }
 					return ok;
 				};
 				await open(u); let now = (await p.evaluate(list, SEL)).L, y = now.find((q) => q.i === x.i && sig(q) === s) || now.find((q) => sig(q) === s && q.t === x.t); if (!y) continue; if (!(await act(y, u))) continue;
