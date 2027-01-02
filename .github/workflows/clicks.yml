@@ -1,0 +1,45 @@
+# 每一種按鈕和連結真的按一次（桌機、手機，中文、英文）；結果放到 clicks-a、clicks-b 分支
+name: 按鈕與連結檢查
+on:
+  push:
+    branches: [main]
+    paths: ['src/themes/**', 'src/plugins/**', 'tools/clicks.js', '.github/workflows/clicks.yml']
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: clicks, cancel-in-progress: true }
+jobs:
+  clicks:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { site: a, name: 高中, branch: clicks-a }
+          - { site: b, name: 會計系, branch: clicks-b }
+    env: { SITE: '${{ matrix.site }}', BRANCH: '${{ matrix.branch }}', HK_HOST: 'localhost:3000', HK_SCHEME: http, HK_STORE_DIR: /tmp/hk-store }
+    defaults: { run: { working-directory: cloud } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22 }
+      - run: npm ci --no-audit --no-fund
+      - name: 建置
+        run: npm run build
+      - name: 啟動
+        run: |
+          nohup node local.js > server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://localhost:3000/ && exit 0; sleep 1; done; exit 1
+      - name: 每個按鈕都按
+        timeout-minutes: 80
+        run: |
+          sudo apt-get install -y -qq fonts-noto-cjk > /dev/null
+          npm i --no-save --silent playwright && npx playwright install --with-deps chromium > /dev/null
+          NODE_PATH=$PWD/node_modules node ../tools/clicks.js http://localhost:3000 ../clicks
+      - name: 放到 clicks 分支
+        if: always()
+        run: |
+          cd ../clicks; git init -q -b $BRANCH; git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "按鈕與連結檢查結果"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" $BRANCH
