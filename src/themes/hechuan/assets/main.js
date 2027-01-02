@@ -242,7 +242,7 @@
 		back = document.activeElement;
 		dlg = document.createElement('dialog');
 		dlg.className = 'lb';
-		dlg.innerHTML = html;
+		dlg.innerHTML = `<div class="lb-box">${html}</div>`;
 		document.body.append(dlg);
 		dlg.addEventListener('close', () => { dlg.remove(); dlg = null; back?.focus?.(); });
 		dlg.showModal();
@@ -273,7 +273,8 @@
 			if (!b) return e.target === im && d.close();
 			if ('x' in b.dataset) d.close();
 			if ('z' in b.dataset) zoom();
-			if ('f' in b.dataset) document.fullscreenElement ? document.exitFullscreen() : d.requestFullscreen();
+			// <dialog> 本身不能全螢幕（瀏覽器規定），所以放大的是裡面那一層
+			if ('f' in b.dataset) (document.fullscreenElement ? document.exitFullscreen() : $('.lb-box', d).requestFullscreen()).catch(() => {});
 			if (b.dataset.s) show(i + +b.dataset.s);
 		});
 		d.addEventListener('keydown', (e) => {
