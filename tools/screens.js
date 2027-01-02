@@ -131,23 +131,36 @@ const look = async (page) => {
 	const [part, parts] = (process.env.SHARD || '1/1').split('/').map(Number);
 	const mine = jobs.filter((_, i) => i % parts === part - 1); jobs.length = 0; jobs.push(...mine);
 	console.log('頁數', pages.length, '畫面', jobs.length);
+	// 一張畫面最多看 90 秒：卡住的那一頁記下來、換一個新分頁繼續，不會拖住後面全部
+	const stuck = [], LIMIT = 90_000;
+	const late = () => new Promise((_, no) => setTimeout(() => no(new Error('太久')), LIMIT).unref());
 	await Promise.all([1, 2, 3, 4].map(async () => {
-		const c = await b.newContext({ reducedMotion: 'reduce', locale: 'zh-TW', timezoneId: 'Asia/Taipei' });
-		await c.route(/google\.com\/maps|maps\.google/, (r) => r.abort());
-		const p = await c.newPage();
-		for (let j; (j = jobs.shift());) {
-			const [[w, h], u] = j;
+		const open = async () => {
+			const c = await b.newContext({ reducedMotion: 'reduce', locale: 'zh-TW', timezoneId: 'Asia/Taipei' });
+			await c.route(/google\.com\/maps|maps\.google/, (r) => r.abort());
+			return c.newPage();
+		};
+		const see = async (p, [[w, h], u]) => {
 			await p.setViewportSize({ width: w, height: h });
 			await p.goto(HOST + u, { waitUntil: 'load' }).catch(() => {});
 			await p.evaluate(() => document.fonts.ready);
 			for (const x of await look(p)) { if (!bad.has(x)) bad.set(x, new Set()); bad.get(x).add(`${w}×${h} ${u}`); }
+		};
+		let p = await open();
+		for (let j; (j = jobs.shift());) {
+			try { await Promise.race([see(p, j), late()]); } catch (e) {
+				stuck.push(`${j[0].join('×')} ${j[1]}　${e.message.slice(0, 60)}`);
+				console.log('看不完', stuck.at(-1));
+				p.context().close().catch(() => {});
+				p = await open();
+			}
 		}
 	}));
 	const report = [...bad].sort((a, b) => b[1].size - a[1].size).map(([x, s]) => `${x}　［${s.size}］${[...s].slice(0, 5).join('、')}`);
-	fs.writeFileSync(`${OUT}/report.txt`, [`${pages.length} 頁 × ${SIZES.length} 種畫面，${bad.size} 種重疊`, ...report, ''].join('\n'));
+	fs.writeFileSync(`${OUT}/report.txt`, [`${pages.length} 頁 × ${SIZES.length} 種畫面，${bad.size} 種重疊，${stuck.length} 張看不完`, ...report, ...stuck.map((x) => '看不完：' + x), ''].join('\n'));
 	console.log(fs.readFileSync(`${OUT}/report.txt`, 'utf8'));
 
-	if (part > 1) { await b.close(); process.exit(bad.size ? 1 : 0); }
+	if (part > 1) { await b.close(); process.exit(bad.size || stuck.length ? 1 : 0); }
 	// 截圖：電腦 1440×900、手機 390×844，兩倍解析度
 	const names = { '/': 'home', '/en/': 'home-en' };
 	for (const [k, w, h, mobile] of [['d', 1440, 900, false], ['p', 390, 844, true]]) {
