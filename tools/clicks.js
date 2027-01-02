@@ -23,7 +23,7 @@ const list = (sel) => {
 	return { L: out, box: !!box };
 };
 const watch = () => { window.__m = 0; window.__o?.disconnect(); window.__o = new MutationObserver((L) => { window.__m += L.length; }); window.__o.observe(document, { subtree: true, childList: true, attributes: true, characterData: true }); window.__s = [scrollY, location.href]; window.__v = [...document.querySelectorAll('input,select')].map((e) => (/checkbox|radio/.test(e.type) ? e.checked : e.value)).join(); };
-const moved = () => window.__m > 0 || !window.__s || scrollY !== window.__s[0] || location.href !== window.__s[1] || window.__v !== [...document.querySelectorAll('input,select')].map((e) => (/checkbox|radio/.test(e.type) ? e.checked : e.value)).join();
+const moved = () => window.__m > 0 || !!document.fullscreenElement || !window.__s || scrollY !== window.__s[0] || location.href !== window.__s[1] || window.__v !== [...document.querySelectorAll('input,select')].map((e) => (/checkbox|radio/.test(e.type) ? e.checked : e.value)).join();
 
 (async () => {
 	const b = await chromium.launch(), ext = new Set(); let bad = 0;
